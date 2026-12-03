@@ -82,6 +82,33 @@
     .ornament.o1 { background: rgba(124,92,252,.14); right: 18%; top: 0; }
     .ornament.o2 { background: rgba(166,61,99,.13); right: 27%; top: 1px; transform: scale(.7); }
     .ornament.o3 { background: rgba(215,166,71,.18); left: 18%; top: 2px; transform: scale(.8); }
+    .floating-christmas { inset: 0; pointer-events: none; position: fixed; z-index: 55; }
+    .christmas-tree { bottom: 18px; filter: drop-shadow(0 10px 16px rgba(74,54,147,.2)); height: 164px; position: absolute; right: 22px; width: 130px; }
+    .tree-star { color: #e8c16a; font-size: 26px; left: 51px; position: absolute; text-shadow: 0 0 13px rgba(232,193,106,.75); top: -8px; z-index: 3; }
+    .tree-layer { background: linear-gradient(145deg, #9b82fc, #5030a3); clip-path: polygon(50% 0, 100% 100%, 0 100%); height: 92px; left: 16px; position: absolute; top: 20px; width: 98px; }
+    .tree-layer.two { height: 83px; left: 5px; top: 54px; width: 120px; }
+    .tree-layer.three { height: 76px; left: 0; top: 88px; width: 130px; }
+    .tree-trunk { background: linear-gradient(90deg, #7e4b43, #bd7552, #6b3c3b); bottom: 0; height: 42px; left: 54px; position: absolute; width: 23px; }
+    .tree-pot { background: linear-gradient(90deg, #a63d63, #73294b); border-radius: 5px 5px 13px 13px; bottom: -7px; height: 17px; left: 43px; position: absolute; width: 45px; }
+    .tree-ball { background: #e8c16a; border-radius: 50%; box-shadow: 0 0 9px rgba(232,193,106,.8); height: 9px; position: absolute; width: 9px; z-index: 2; }
+    .tree-ball.pink { background: #e888a5; box-shadow: 0 0 9px rgba(232,136,165,.8); }
+    .tree-ball.violet { background: #d6c7ff; box-shadow: 0 0 9px rgba(214,199,255,.85); }
+    .tree-ball.b1 { left: 43px; top: 67px; } .tree-ball.b2 { left: 82px; top: 78px; }
+    .tree-ball.b3 { left: 25px; top: 112px; } .tree-ball.b4 { left: 66px; top: 119px; }
+    .santa-hat { height: 84px; position: absolute; right: 106px; top: 118px; transform: rotate(17deg); width: 108px; }
+    .santa-hat .hat-body { background: linear-gradient(135deg, #b84363, #7b234b); border-radius: 80% 12% 0 0; clip-path: polygon(6% 86%, 90% 4%, 73% 90%); height: 72px; left: 8px; position: absolute; top: 0; width: 86px; }
+    .santa-hat .hat-brim { background: #fff; border-radius: 20px; bottom: 0; box-shadow: 0 3px 8px rgba(74,54,147,.18); height: 17px; left: 0; position: absolute; transform: rotate(-3deg); width: 100px; }
+    .santa-hat .hat-pom { background: #fff; border-radius: 50%; box-shadow: 0 0 13px rgba(255,255,255,.9); height: 19px; position: absolute; right: 3px; top: 0; width: 19px; }
+    .christmas-message { background: radial-gradient(circle at 15% 45%, rgba(155,130,252,.32), transparent 30%), linear-gradient(120deg, #291b52, #4b286f 55%, #9b456e); color: #fff; overflow: hidden; padding: 86px 0; position: relative; }
+    .christmas-message:before, .christmas-message:after { color: rgba(255,255,255,.18); content: '✦  ✧  ✦'; font-size: 30px; letter-spacing: 20px; position: absolute; }
+    .christmas-message:before { left: -12px; top: 22px; transform: rotate(-8deg); }
+    .christmas-message:after { bottom: 25px; right: -12px; transform: rotate(8deg); }
+    .message-card { margin: auto; max-width: 780px; position: relative; text-align: center; z-index: 1; }
+    .message-card .message-icon { align-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.34); border-radius: 50%; display: flex; font-size: 26px; height: 64px; justify-content: center; margin: 0 auto 18px; width: 64px; }
+    .message-card h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.08; margin-bottom: 15px; }
+    .message-card p { color: #f2eafa; font-size: 17px; margin: auto; max-width: 650px; }
+    .message-signature { color: #e8c16a; font-size: 13px; font-weight: 700; letter-spacing: .08em; margin-top: 21px; text-transform: uppercase; }
+
     .hero-decor { height: 130px; left: 0; pointer-events: none; position: absolute; right: 0; top: 0; z-index: 0; }
     .garland-line { border-top: 2px solid rgba(124,92,252,.24); border-radius: 50%; display: block; height: 75px; left: -5%; position: absolute; right: -5%; top: -40px; transform: rotate(-1deg); }
     .hero-bauble { border: 2px solid currentColor; border-radius: 50%; height: 35px; position: absolute; width: 35px; }
@@ -200,6 +227,8 @@
     @media (max-width: 620px) {
       .container { width: min(100% - 28px, 1160px); }
       .nav-links a:not(.btn) { display: none; }
+      .christmas-tree { bottom: 10px; right: 4px; transform: scale(.72); transform-origin: bottom right; }
+      .santa-hat { right: 65px; top: 105px; transform: rotate(17deg) scale(.75); transform-origin: top right; }
       .nav-links .btn { font-size: 12px; padding: 10px 12px; }
       .nav-links { gap: 7px; }
       .nav-app-btn span { display: none; }
@@ -220,6 +249,11 @@
 <body>
   <div class="christmas-decor" aria-hidden="true"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="snowfall"><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span></div><div class="snow snow-1">✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><div class="snow snow-2">· ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><i class="ornament o1"></i><i class="ornament o2"></i><i class="ornament o3"></i></div>
   <div class="holiday-strip">Um fim de ano mais leve para quem vende todos os dias · <strong>Conheça o Kayla</strong></div>
+  <div class="floating-christmas" aria-hidden="true">
+    <div class="christmas-tree"><span class="tree-star">✦</span><span class="tree-layer"></span><span class="tree-layer two"></span><span class="tree-layer three"></span><span class="tree-trunk"></span><span class="tree-pot"></span><i class="tree-ball b1"></i><i class="tree-ball pink b2"></i><i class="tree-ball violet b3"></i><i class="tree-ball pink b4"></i></div>
+    <div class="santa-hat"><span class="hat-body"></span><span class="hat-brim"></span><span class="hat-pom"></span></div>
+  </div>
+
   <header>
     <nav class="container nav" aria-label="Navegação principal">
       <a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a>
@@ -260,6 +294,16 @@
     </section>
 
     <div class="trust"><div class="container trust-row"><span>Uma operação mais clara para</span><b>Clientes</b><b>Produtos</b><b>Pedidos</b><b>Relatórios</b><b>Sincronização</b></div></div>
+
+    <section class="christmas-message" aria-label="Mensagem de Natal">
+      <div class="container message-card">
+        <div class="message-icon">🎄</div>
+        <span class="eyebrow" style="color:#e8c16a">Mensagem do Kayla</span>
+        <h2>Boas festas, clientes e amigos!</h2>
+        <p>Que este Natal traga paz, união e novas oportunidades para você e sua família. Agradecemos por fazer parte da nossa história e desejamos um novo ano cheio de conquistas, vendas e sonhos realizados.</p>
+        <div class="message-signature">Com carinho, equipe Kayla</div>
+      </div>
+    </section>
 
     <section class="features" id="funcionalidades">
       <div class="container">
