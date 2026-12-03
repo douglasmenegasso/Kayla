@@ -28,7 +28,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; line-height: 1.55; overflow-x: hidden; }
+    body { background: linear-gradient(180deg, #faf9ff 0%, #f4f0ff 42%, #fbfaff 100%); color: var(--ink); font-family: 'DM Sans', sans-serif; line-height: 1.55; overflow-x: hidden; }
     a { color: inherit; text-decoration: none; }
     .container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
     .eyebrow { color: var(--berry); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
@@ -49,6 +49,8 @@
     .nav-links a { color: var(--muted); font-size: 13px; font-weight: 600; }
     .nav-links a:hover { color: var(--pine); }
     .nav-links .btn-primary { color: #fff; }
+    .nav-app-btn { border-color: rgba(124,92,252,.32); color: var(--pine) !important; padding: 11px 16px; }
+    .nav-app-btn:hover { background: var(--mint); border-color: var(--pine); }
 
     .holiday-strip { background: linear-gradient(90deg, #251b47, #3d266e 52%, #251b47); color: #f9f5ff; font-size: 12px; letter-spacing: .02em; padding: 9px 16px; text-align: center; position: relative; z-index: 25; }
     .holiday-strip:before, .holiday-strip:after { color: #e8c16a; content: '✦'; font-size: 10px; margin: 0 12px; }
@@ -81,14 +83,15 @@
     .hero-star.s2 { right: 5%; top: 105px; transform: rotate(-12deg); }
     .hero-star.s3 { color: #a63d63; font-size: 14px; left: 46%; top: 60px; }
     .holiday-strip strong { color: #fff; }
-    .hero { background: radial-gradient(circle at 78% 25%, rgba(124,92,252,.13), transparent 28%), radial-gradient(circle at 9% 80%, rgba(166,61,99,.07), transparent 25%); overflow: hidden; padding: 92px 0 105px; position: relative; }
-    .hero:before, .hero:after { border: 1px solid rgba(124,92,252,.20); border-radius: 50%; content: ''; height: 430px; pointer-events: none; position: absolute; width: 430px; }
+    .hero { background: radial-gradient(ellipse at 77% 44%, rgba(124,92,252,.34) 0%, rgba(124,92,252,.12) 28%, transparent 54%), radial-gradient(ellipse at 6% 82%, rgba(166,61,99,.18) 0%, transparent 38%), linear-gradient(135deg, #f9f7ff 0%, #eee9ff 52%, #fff7fb 100%); border-bottom: 1px solid rgba(124,92,252,.16); overflow: hidden; padding: 92px 0 105px; position: relative; }
+    .hero:before, .hero:after { border: 1px solid rgba(124,92,252,.24); border-radius: 50%; content: ''; height: 430px; pointer-events: none; position: absolute; width: 430px; }
+    .hero:before { box-shadow: 0 0 90px rgba(124,92,252,.13), inset 0 0 80px rgba(124,92,252,.06); }
     .hero:before { right: -190px; top: 8px; }
     .hero:after { border-color: rgba(166,61,99,.16); bottom: -280px; left: -180px; }
     .hero-grid { align-items: center; display: grid; gap: 70px; grid-template-columns: 1fr .85fr; position: relative; z-index: 1; }
-    .hero h1 { font-size: clamp(44px, 6vw, 76px); letter-spacing: -.065em; line-height: 1.02; margin: 17px 0 22px; max-width: 700px; }
+    .hero h1 { text-shadow: 0 3px 0 rgba(255,255,255,.62); font-size: clamp(44px, 6vw, 76px); letter-spacing: -.065em; line-height: 1.02; margin: 17px 0 22px; max-width: 700px; }
     .hero h1 em { color: var(--berry); font-style: normal; }
-    .hero-copy { color: var(--muted); font-size: 18px; max-width: 580px; }
+    .hero-copy { color: #4f4d67; font-size: 18px; max-width: 580px; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 31px 0 26px; }
     .hero-note { color: var(--muted); font-size: 12px; }
     .hero-note span { color: var(--gold); font-size: 16px; margin-right: 7px; }
@@ -111,7 +114,7 @@
     .section-head h2 { font-size: clamp(33px, 4vw, 50px); letter-spacing: -.055em; line-height: 1.08; margin: 12px 0 15px; }
     .section-head p { color: var(--muted); font-size: 16px; }
 
-    .features { background: var(--paper); }
+    .features { background: radial-gradient(circle at 50% 0%, rgba(124,92,252,.08), transparent 38%), var(--paper); }
     .feature-grid { display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr); }
     .feature { background: linear-gradient(150deg, #fff, #fcfbff); border: 1px solid var(--line); border-radius: var(--radius); min-height: 192px; padding: 25px; transition: transform .2s, box-shadow .2s; }
     .feature:hover { border-color: rgba(124,92,252,.34); box-shadow: var(--shadow); transform: translateY(-7px); }
@@ -120,7 +123,7 @@
     .feature h3 { font-size: 16px; margin-bottom: 8px; }
     .feature p { color: var(--muted); font-size: 13px; }
 
-    .screens { background: linear-gradient(135deg, #f5f2ff, #fff7fb); overflow: hidden; }
+    .screens { background: radial-gradient(circle at 12% 20%, rgba(124,92,252,.16), transparent 28%), radial-gradient(circle at 90% 80%, rgba(166,61,99,.11), transparent 32%), linear-gradient(135deg, #eeeaff, #fff7fb); overflow: hidden; }
     .screen-grid { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
     .screen-card { background: var(--paper); border: 1px solid var(--line); border-radius: 21px; box-shadow: 0 15px 35px rgba(74,54,147,.10); overflow: hidden; }
     .screen-frame { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #e9e3ff, #fbe8f0); position: relative; overflow: hidden; position: relative; }
@@ -184,6 +187,9 @@
     @media (max-width: 620px) {
       .container { width: min(100% - 28px, 1160px); }
       .nav-links a:not(.btn) { display: none; }
+      .nav-links .btn { font-size: 12px; padding: 10px 12px; }
+      .nav-links { gap: 7px; }
+      .nav-app-btn span { display: none; }
       .nav-links { gap: 0; }
       .hero h1 { font-size: 45px; }
       .hero-card { right: 14px; width: 78%; }
@@ -207,7 +213,7 @@
       <div class="nav-links">
         <a href="#funcionalidades">Funcionalidades</a>
         <a href="#telas">Telas</a>
-        <a class="btn btn-primary" href="#quero-conhecer">Quero conhecer</a>
+        <a class="btn btn-outline nav-app-btn" href="app/index.html">Acessar App <span>↗</span></a><a class="btn btn-primary" href="#quero-conhecer">Quero conhecer</a>
       </div>
     </nav>
   </header>
