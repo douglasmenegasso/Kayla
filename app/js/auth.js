@@ -33,6 +33,15 @@ function lerPinOffline() {
     } catch(e) { return null; }
 }
 
+// ✅ CORREÇÃO: retrato mínimo do usuário (id + e-mail) para o login offline
+// sobreviver ao logout. Não contém senha nem token.
+function lerUsuarioOffline() {
+    try {
+        var raw = localStorage.getItem('kayla_offline_user');
+        return raw ? JSON.parse(raw) : null;
+    } catch(e) { return null; }
+}
+
 async function _hashPin(pin, saltB64) {
     var dados = new TextEncoder().encode(saltB64 + ':' + pin);
     var buf = await crypto.subtle.digest('SHA-256', dados);
@@ -114,12 +123,12 @@ function entrarOffline(userOffline, lembrarMe) {
 }
 
 async function tentarLoginBiometria() {
-    var userSalvo = localStorage.getItem('kayla_user');
-    if (!userSalvo) { toast('Nenhuma sessão para desbloquear', 'warning'); return; }
+    var userOffline = lerUsuarioOffline();
+    if (!userOffline) { toast('Acesso offline não configurado neste aparelho', 'warning'); return; }
     toast('Confirme sua biometria...', 'warning');
     var ok = await desbloquearComBiometria();
     if (!ok) { toast('Biometria não confirmada. Use o PIN.', 'error'); return; }
-    entrarOffline(JSON.parse(userSalvo), true);
+    entrarOffline(userOffline, true);
 }
 window.tentarLoginBiometria = tentarLoginBiometria;
 
@@ -152,6 +161,8 @@ async function salvarPinOffline() {
         var salt = _bufParaB64(crypto.getRandomValues(new Uint8Array(16)));
         var hash = await _hashPin(p1, salt);
         localStorage.setItem('kayla_offline_pin', JSON.stringify({ email: currentUser.email, salt: salt, hash: hash }));
+        // ✅ CORREÇÃO: guarda o retrato do usuário para o login offline pós-logout
+        localStorage.setItem('kayla_offline_user', JSON.stringify({ id: currentUser.id, email: currentUser.email }));
         var bioOk = false;
         var chk = document.getElementById('pin-bio');
         if (chk && chk.checked) { bioOk = await cadastrarBiometria(currentUser.email); }
@@ -264,11 +275,11 @@ async function fazerLogin() {
     
     console.log('[AUTH] Tentando login - Email:', email, 'Online:', isOnline);
     
-    var userSalvo = localStorage.getItem('kayla_user');
-    var emailSalvo = localStorage.getItem('kayla_email');
+    // ✅ CORREÇÃO: o login offline usa o retrato salvo com o PIN, não a sessão
+    var userOfflineSalvo = lerUsuarioOffline();
     
     // ---- OFFLINE: valida contra o PIN (hash), nunca contra a senha ----
-    if (!isOnline && userSalvo && emailSalvo === email) {
+    if (!isOnline && userOfflineSalvo && userOfflineSalvo.email === email) {
         console.log('[AUTH] Login OFFLINE detectado');
         try {
             var cfg = lerPinOffline();
@@ -283,7 +294,7 @@ async function fazerLogin() {
                 if (btn) { btn.innerText = textoOriginal; btn.disabled = false; }
                 return;
             }
-            entrarOffline(JSON.parse(userSalvo), lembrarMe);
+            entrarOffline(userOfflineSalvo, lembrarMe);
             console.log('[AUTH] Login OFFLINE sucesso (PIN)');
             if (btn) { btn.innerText = textoOriginal; btn.disabled = false; }
             return;
@@ -336,11 +347,11 @@ async function fazerLogin() {
             }
         } catch(error) {
             console.error('[AUTH] Exceção no login:', error);
-            if (userSalvo && emailSalvo === email) {
+            if (userOfflineSalvo && userOfflineSalvo.email === email) {
                 console.log('[AUTH] Falha online, tentando offline...');
                 toast('Sem conexão. Tentando login offline...', 'warning');
                 try {
-                    entrarOffline(JSON.parse(userSalvo), lembrarMe);
+                    entrarOffline(userOfflineSalvo, lembrarMe);
                 } catch(e) {
                     console.error('[AUTH] Erro no fallback offline:', e);
                     toast('Erro ao carregar sessão offline', 'error');
@@ -454,7 +465,8 @@ async function fazerLogout() {
     localStorage.removeItem('kayla_user');
     localStorage.removeItem('kayla_senha_hash');
     localStorage.removeItem('perfilAcesso');
-    // Nota: kayla_offline_pin e kayla_webauthn_id ficam, para o mesmo usuário voltar offline.
+    // Nota: kayla_offline_pin, kayla_offline_user e kayla_webauthn_id ficam,
+    // para o mesmo usuário conseguir voltar estando offline.
 
     if (typeof resetarStatusLocal === 'function') {
         resetarStatusLocal();
