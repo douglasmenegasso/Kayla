@@ -3,19 +3,6 @@
 // ============ HISTÓRICO DE VERSÕES (DEFINIÇÃO) ============
 var HISTORICO_VERSOES = [
     { 
-        versao: '5.5.0', 
-        data: '03/12/2026', 
-        mudancas: [
-            '🔐 Sua senha não fica mais guardada no aparelho',
-            '🔑 Acesso offline por PIN de 4 a 6 números',
-            '🖐️ Desbloqueio por digital / Face ID (aparelhos compatíveis)',
-            '🛡️ Correção de segurança na tela de redefinir senha',
-            '📄 Política de Privacidade publicada e linkada no login',
-            '✅ Botão Voltar da tela Criar Conta corrigido',
-            '🔒 Reforço de permissões do banco (servidor)'
-        ] 
-    },
-    { 
         versao: '5.4.2', 
         data: '30/06/2026', 
         mudancas: [
@@ -153,6 +140,21 @@ function mudarAba(aba) {
     }
 }
 
+// ============ PIN OFFLINE: REDEFINIÇÃO PELO APP ============
+// Só permite redefinir quem já está logado ONLINE (autenticado no servidor).
+// Assim, esquecer o PIN não tranca o usuário: ele entra online e redefine.
+function redefinirPinOffline() {
+    if (!isOnline || !currentUser) {
+        toast('Conecte-se à internet para redefinir o PIN', 'warning');
+        return;
+    }
+    if (typeof configurarAcessoOffline !== 'function') {
+        toast('Recurso de PIN indisponível nesta versão', 'error');
+        return;
+    }
+    configurarAcessoOffline(currentUser.email);
+}
+
 // Renderizar tela de Configurações
 function renderizarConfig() {
     if (typeof carregarConfigEmpresa === 'function') carregarConfigEmpresa();
@@ -244,6 +246,14 @@ function renderizarConfig() {
     html += '<button class="btn ' + (isPro ? 'btn-primary' : 'btn-outline') + '" onclick="' + (isPro ? 'exportarBackup()' : 'mostrarPlanos()') + '" style="margin-top:8px;width:100%">📥 Exportar Backup</button>';
     html += '<button class="btn btn-outline" onclick="' + (isPro ? 'importarBackup()' : 'mostrarPlanos()') + '" style="margin-top:8px;width:100%">📤 Importar Backup</button></div>';
 
+    // ✅ NOVO: Segurança do aparelho (PIN offline + biometria)
+    html += '<div class="form-group" style="margin-top:16px"><label class="form-label">🔐 Segurança do Aparelho</label>';
+    html += '<button class="btn btn-outline" onclick="redefinirPinOffline()" style="margin-top:8px;width:100%">🔑 Redefinir PIN offline</button>';
+    if (typeof temBiometriaCadastrada === 'function' && temBiometriaCadastrada()) {
+        html += '<div style="font-size:11px;color:var(--success);margin-top:8px">✓ Desbloqueio por biometria ativado neste aparelho</div>';
+    }
+    html += '</div>';
+
     // Dados da Empresa
     html += '<div class="form-group" style="margin-top:16px"><label class="form-label"> Dados da Empresa</label>';
     html += '<div style="background:var(--bg3);padding:12px;border-radius:8px;margin-bottom:12px">';
@@ -269,5 +279,6 @@ function renderizarConfig() {
 window.mudarAba = mudarAba;
 window.renderizarConfig = renderizarConfig;
 window.mostrarHistoricoVersoes = mostrarHistoricoVersoes;
+window.redefinirPinOffline = redefinirPinOffline;
 
 console.log('✅ Main.js carregado');
