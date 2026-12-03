@@ -5,7 +5,6 @@ function mostrarTelaSelecao() {
     document.getElementById('app').style.display = 'none';
 }
 
-// ✅ CORREÇÃO: fecha o modal ANTES de voltar, senão a tela fica presa
 function voltarAoInicio() {
     fecharModal();
     mostrarTelaSelecao();
@@ -13,9 +12,6 @@ function voltarAoInicio() {
 
 // ====================================================================
 // 🔐 ACESSO OFFLINE SEGURO (PIN + BIOMETRIA)
-// A senha real NUNCA mais é gravada no navegador.
-// No lugar, um PIN definido pelo usuário, guardado como hash SHA-256,
-// e opcionalmente desbloqueio por Face ID / digital (WebAuthn).
 // ====================================================================
 
 function _bufParaB64(buf) {
@@ -33,8 +29,6 @@ function lerPinOffline() {
     } catch(e) { return null; }
 }
 
-// ✅ CORREÇÃO: retrato mínimo do usuário (id + e-mail) para o login offline
-// sobreviver ao logout. Não contém senha nem token.
 function lerUsuarioOffline() {
     try {
         var raw = localStorage.getItem('kayla_offline_user');
@@ -132,7 +126,7 @@ async function tentarLoginBiometria() {
 }
 window.tentarLoginBiometria = tentarLoginBiometria;
 
-// ---- Tela de configuração do PIN (aparece 1x, no login online) ----
+// ---- Tela de configuração do PIN (aparece no login online ou em Configurações) ----
 async function configurarAcessoOffline(email) {
     var bio = await biometriaDisponivel();
     var html = '<div class="modal-handle"></div>';
@@ -161,7 +155,6 @@ async function salvarPinOffline() {
         var salt = _bufParaB64(crypto.getRandomValues(new Uint8Array(16)));
         var hash = await _hashPin(p1, salt);
         localStorage.setItem('kayla_offline_pin', JSON.stringify({ email: currentUser.email, salt: salt, hash: hash }));
-        // ✅ CORREÇÃO: guarda o retrato do usuário para o login offline pós-logout
         localStorage.setItem('kayla_offline_user', JSON.stringify({ id: currentUser.id, email: currentUser.email }));
         var bioOk = false;
         var chk = document.getElementById('pin-bio');
@@ -173,6 +166,16 @@ async function salvarPinOffline() {
     }
 }
 window.salvarPinOffline = salvarPinOffline;
+
+// ✅ NOVO: Redefinir PIN offline (chamado em Configurações)
+function redefinirPinOffline() {
+    if (!isOnline || !currentUser) {
+        toast('Conecte-se à internet para redefinir o PIN', 'warning');
+        return;
+    }
+    configurarAcessoOffline(currentUser.email);
+}
+window.redefinirPinOffline = redefinirPinOffline;
 // ====================================================================
 
 function abrirLogin() {
@@ -212,7 +215,6 @@ function abrirCadastro() {
 }
 
 async function verificarSessao() {
-    // ✅ CORREÇÃO DE SEGURANÇA: apaga qualquer senha antiga gravada por versões anteriores
     localStorage.removeItem('kayla_senha_hash');
 
     var lembrarMe = localStorage.getItem('kayla_lembrar_me');
@@ -275,10 +277,8 @@ async function fazerLogin() {
     
     console.log('[AUTH] Tentando login - Email:', email, 'Online:', isOnline);
     
-    // ✅ CORREÇÃO: o login offline usa o retrato salvo com o PIN, não a sessão
     var userOfflineSalvo = lerUsuarioOffline();
     
-    // ---- OFFLINE: valida contra o PIN (hash), nunca contra a senha ----
     if (!isOnline && userOfflineSalvo && userOfflineSalvo.email === email) {
         console.log('[AUTH] Login OFFLINE detectado');
         try {
@@ -306,7 +306,6 @@ async function fazerLogin() {
         }
     }
     
-    // ONLINE: Tenta login no Supabase
     if (supabaseClient && isOnline) {
         console.log('[AUTH] Login ONLINE via Supabase');
         try {
@@ -375,7 +374,6 @@ async function fazerLogin() {
     }
 }
 
-// ✅ Abre o cadastro com o email já preenchido
 function abrirCadastroComEmail(emailPreenchido) {
     var html = '<div class="modal-handle"></div>';
     html += '<div class="modal-title">📝 Criar Conta</div>';
@@ -402,7 +400,6 @@ async function loginSucesso(user, senha, lembrarMe) {
     try {
         localStorage.setItem('kayla_user', JSON.stringify(user));
         localStorage.setItem('kayla_email', user.email);
-        // ✅ A senha NÃO é mais gravada no navegador (antes: btoa(senha))
         if (lembrarMe) {
             localStorage.setItem('kayla_lembrar_me', 'true');
         }
@@ -435,8 +432,22 @@ async function loginSucesso(user, senha, lembrarMe) {
     
     // ✅ Oferece configurar o acesso offline (1x por conta/aparelho)
     var cfg = lerPinOffline();
-    if (isOnline && lembrarMe && (!cfg || cfg.email !== user.email)) {
-        setTimeout(function() { configurarAcessoOffline(user.email); }, 1200);
+    if (isOnline && lembrarMe) {
+        if (!cfg) {
+            // PIN não existe: oferece criar
+            setTimeout(function() { configurarAcessoOffline(user.email); }, 1200);
+        } else if (cfg.email !== user.email) {
+            // PIN existe mas é de outro email: oferece redefinir
+            setTimeout(function() {
+                confirmar(
+                    '🔐 PIN de outra conta',
+                    'Este aparelho tem um PIN salvo para outro e-mail (' + cfg.email + ').\n\nDeseja redefinir para sua conta atual (' + user.email + ')?',
+                    function(redefinir) {
+                        if (redefinir) configurarAcessoOffline(user.email);
+                    }
+                );
+            }, 1200);
+        }
     }
     
     setTimeout(function() {
@@ -465,8 +476,6 @@ async function fazerLogout() {
     localStorage.removeItem('kayla_user');
     localStorage.removeItem('kayla_senha_hash');
     localStorage.removeItem('perfilAcesso');
-    // Nota: kayla_offline_pin, kayla_offline_user e kayla_webauthn_id ficam,
-    // para o mesmo usuário conseguir voltar estando offline.
 
     if (typeof resetarStatusLocal === 'function') {
         resetarStatusLocal();
