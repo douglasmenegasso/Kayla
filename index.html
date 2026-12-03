@@ -55,14 +55,27 @@
     .holiday-strip { background: linear-gradient(90deg, #251b47, #3d266e 52%, #251b47); color: #f9f5ff; font-size: 12px; letter-spacing: .02em; padding: 9px 16px; text-align: center; position: relative; z-index: 25; }
     .holiday-strip:before, .holiday-strip:after { color: #e8c16a; content: '✦'; font-size: 10px; margin: 0 12px; }
     .holiday-strip strong { color: #fff; }
-    .christmas-decor { height: 0; left: 0; pointer-events: none; position: absolute; right: 0; top: 0; z-index: 10; }
-    .lights { display: flex; justify-content: space-around; left: 2%; position: absolute; right: 2%; top: 7px; }
-    .lights span { background: #d7a647; border-radius: 50%; box-shadow: 0 0 0 3px rgba(215,166,71,.10), 0 0 16px rgba(215,166,71,.55); height: 7px; width: 7px; }
-    .lights span:nth-child(3n) { background: #a63d63; box-shadow: 0 0 0 3px rgba(166,61,99,.10), 0 0 16px rgba(166,61,99,.55); }
-    .lights span:nth-child(4n) { background: #7c5cfc; box-shadow: 0 0 0 3px rgba(124,92,252,.10), 0 0 16px rgba(124,92,252,.55); }
+    @keyframes lightBlink { 0%, 18%, 100% { opacity: .42; transform: scale(.78); } 8%, 14% { opacity: 1; transform: scale(1.18); } }
+    @keyframes lightGlow { 0%, 100% { filter: brightness(.95); } 50% { filter: brightness(1.45); } }
+    @keyframes gentleSway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+    @keyframes snowFall { 0% { transform: translate3d(0,-18px,0) rotate(0deg); opacity: 0; } 12% { opacity: .72; } 50% { transform: translate3d(32px,48vh,0) rotate(150deg); } 100% { transform: translate3d(-18px,106vh,0) rotate(320deg); opacity: .08; } }
+    .christmas-decor { height: 104px; left: 0; overflow: hidden; pointer-events: none; position: fixed; right: 0; top: 0; z-index: 60; }
+    .christmas-decor:before { background: linear-gradient(180deg, rgba(26,18,58,.24), transparent); content: ''; height: 100%; left: 0; position: absolute; right: 0; top: 0; }
+    .christmas-decor:after { border-bottom: 2px solid rgba(124,92,252,.42); border-radius: 0 0 50% 50%; box-shadow: 0 5px 19px rgba(124,92,252,.26); content: ''; height: 50px; left: -3%; position: absolute; right: -3%; top: -35px; transform: rotate(-1deg); }
+    .lights { animation: gentleSway 6s ease-in-out infinite; display: flex; justify-content: space-around; left: 2%; position: absolute; right: 2%; top: 8px; z-index: 2; }
+    .lights span { animation: lightBlink 2.4s ease-in-out infinite, lightGlow 3.8s ease-in-out infinite; background: #d7a647; border-radius: 50%; box-shadow: 0 0 0 3px rgba(215,166,71,.14), 0 0 18px 5px rgba(215,166,71,.68); height: 8px; width: 8px; }
+    .lights span:nth-child(2n) { animation-delay: .32s, .6s; }
+    .lights span:nth-child(3n) { animation-delay: .68s, 1.05s; background: #a63d63; box-shadow: 0 0 0 3px rgba(166,61,99,.14), 0 0 18px 5px rgba(166,61,99,.7); }
+    .lights span:nth-child(4n) { animation-delay: 1s, 1.5s; background: #9b82fc; box-shadow: 0 0 0 3px rgba(124,92,252,.14), 0 0 19px 5px rgba(124,92,252,.72); }
     .snow { color: rgba(124,92,252,.23); font-size: 16px; letter-spacing: 38px; overflow: hidden; position: absolute; white-space: nowrap; width: 100%; }
     .snow.snow-1 { top: 82px; transform: rotate(-3deg); }
     .snow.snow-2 { top: 245px; color: rgba(166,61,99,.14); font-size: 11px; letter-spacing: 62px; transform: rotate(5deg); }
+    .snowfall { color: rgba(255,255,255,.86); font-size: 13px; height: 100vh; left: 0; letter-spacing: 24px; overflow: hidden; position: absolute; text-shadow: 0 0 9px rgba(124,92,252,.65); top: 0; width: 100%; }
+    .snowfall span { animation: snowFall 9s linear infinite; display: inline-block; margin-left: 4vw; opacity: 0; }
+    .snowfall span:nth-child(2n) { animation-delay: -3s; animation-duration: 11s; font-size: 9px; }
+    .snowfall span:nth-child(3n) { animation-delay: -6s; animation-duration: 13s; font-size: 17px; }
+    .snowfall span:nth-child(4n) { animation-delay: -1.5s; color: #d7a647; font-size: 8px; }
+    @media (prefers-reduced-motion: reduce) { .lights, .lights span, .snowfall span { animation: none !important; } }
     .ornament { border: 1px solid rgba(124,92,252,.26); border-radius: 50%; height: 22px; position: absolute; width: 22px; }
     .ornament:before { border-left: 1px solid rgba(124,92,252,.28); content: ''; height: 32px; left: 9px; position: absolute; top: -33px; }
     .ornament:after { background: #d7a647; border-radius: 50%; content: ''; height: 5px; left: 8px; position: absolute; top: -5px; width: 5px; }
@@ -205,7 +218,7 @@
   </style>
 </head>
 <body>
-  <div class="christmas-decor" aria-hidden="true"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="snow snow-1">✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><div class="snow snow-2">· ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><i class="ornament o1"></i><i class="ornament o2"></i><i class="ornament o3"></i></div>
+  <div class="christmas-decor" aria-hidden="true"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="snowfall"><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span></div><div class="snow snow-1">✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><div class="snow snow-2">· ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><i class="ornament o1"></i><i class="ornament o2"></i><i class="ornament o3"></i></div>
   <div class="holiday-strip">Um fim de ano mais leve para quem vende todos os dias · <strong>Conheça o Kayla</strong></div>
   <header>
     <nav class="container nav" aria-label="Navegação principal">
