@@ -8,7 +8,7 @@ var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 var SUPABASE_EDGE_URL = 'https://xwwklngrkvdwgiinycvt.supabase.co/functions/v1';
 
 // Versão do App
-var appVersion = '5.4.2';
+var appVersion = '5.5.0';
 
 // Configurações do App
 var APP_CONFIG = {
