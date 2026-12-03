@@ -67,7 +67,7 @@ function abrirModalCliente(clienteId) {
 if (!verificarLimite('clientes')) return;
 var cliente = clienteId ? clientes.find(function(c) { return c.id === clienteId; }) : null;
 var html = '<div class="modal-handle"></div>';
-html += '<div class="modal-title">' + (cliente ? '✏️ Editar Cliente' : '👥 Cadastrar Cliente') + '</div>';
+html += '<div class="modal-title">' + (cliente ? '✏️ Editar Cliente' : '📋 Cadastrar Cliente') + '</div>';
 html += '<div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="cliente-nome" value="' + (cliente ? cliente.nome : '') + '" onkeypress="if(event.key===\'Enter\')salvarCliente(\'' + (cliente ? cliente.id : '') + '\')"></div>';
 html += '<div class="form-group"><label class="form-label">Telefone</label><input class="form-input" id="cliente-telefone" value="' + (cliente ? cliente.telefone || '' : '') + '"></div>';
 html += '<div class="form-group"><label class="form-label">Endereço</label><input class="form-input" id="cliente-endereco" value="' + (cliente ? cliente.endereco || '' : '') + '"></div>';
@@ -94,17 +94,50 @@ async function excluirCliente(clienteId) {
         return;
     }
 
-    if (!confirm('Tem certeza que deseja excluir este cliente?')) return;
-    
+    var cliente = clientes.find(function(c) { return c.id === clienteId; });
+    var nomeCliente = cliente ? cliente.nome : 'este cliente';
+
+    // ✅ CORREÇÃO: contar os pedidos do cliente ANTES de apagar
+    var totalPedidos = 0;
     if (isOnline && supabaseClient) {
+        try {
+            var contagem = await supabaseClient
+                .from('pedidos')
+                .select('id', { count: 'exact', head: true })
+                .eq('cliente_id', clienteId);
+            totalPedidos = contagem.count || 0;
+        } catch(e) { totalPedidos = 0; }
+    } else {
+        totalPedidos = pedidos.filter(function(p) { return p.cliente_id === clienteId; }).length;
+    }
+
+    var mensagem = 'Tem certeza que deseja excluir ' + nomeCliente + '?';
+    if (totalPedidos > 0) {
+        mensagem = '⚠️ ' + nomeCliente + ' tem ' + totalPedidos + ' pedido(s).\n\nExcluir o cliente APAGARÁ TAMBÉM esses pedidos e o histórico deles.\nEssa ação não pode ser desfeita.\n\nDeseja continuar?';
+    }
+    if (!confirm(mensagem)) return;
+
+    if (isOnline && supabaseClient) {
+        // ✅ CORREÇÃO: apagar na ordem certa (itens → pedidos → cliente)
+        if (totalPedidos > 0) {
+            var listaPedidos = await supabaseClient.from('pedidos').select('id').eq('cliente_id', clienteId);
+            if (listaPedidos.data && listaPedidos.data.length > 0) {
+                var idsPedidos = listaPedidos.data.map(function(p) { return p.id; });
+                var delItens = await supabaseClient.from('pedido_itens').delete().in('pedido_id', idsPedidos);
+                if (delItens.error) { toast('Erro ao apagar itens: ' + delItens.error.message, 'error'); return; }
+                var delPedidos = await supabaseClient.from('pedidos').delete().in('id', idsPedidos);
+                if (delPedidos.error) { toast('Erro ao apagar pedidos: ' + delPedidos.error.message, 'error'); return; }
+            }
+        }
         var result = await supabaseClient.from('clientes').delete().eq('id', clienteId);
         if (result.error) { toast('Erro: ' + result.error.message, 'error'); return; }
         await carregarDados();
     } else {
         clientes = clientes.filter(function(c) { return c.id !== clienteId; });
+        pedidos = pedidos.filter(function(p) { return p.cliente_id !== clienteId; });
         salvarDadosLocais();
     }
-    
+
     toast('✅ Cliente excluído!', 'success');
     mudarAba('clients');
 }
