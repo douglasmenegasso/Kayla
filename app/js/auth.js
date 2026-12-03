@@ -5,6 +5,7 @@ function mostrarTelaSelecao() {
     document.getElementById('app').style.display = 'none';
 }
 
+// ✅ CORREÇÃO: fecha o modal ANTES de voltar, senão a tela fica presa
 function voltarAoInicio() {
     fecharModal();
     mostrarTelaSelecao();
@@ -126,8 +127,9 @@ async function tentarLoginBiometria() {
 }
 window.tentarLoginBiometria = tentarLoginBiometria;
 
-// ---- Tela de configuração do PIN (aparece no login online ou em Configurações) ----
+// ✅ CORREÇÃO: Exportar para o escopo global
 async function configurarAcessoOffline(email) {
+    console.log('[AUTH] Configurando acesso offline para:', email);
     var bio = await biometriaDisponivel();
     var html = '<div class="modal-handle"></div>';
     html += '<div class="modal-title">🔐 Acesso Offline</div>';
@@ -145,6 +147,7 @@ async function configurarAcessoOffline(email) {
     document.getElementById('modal-overlay').classList.add('show');
     setTimeout(function() { var el = document.getElementById('pin-novo'); if (el) el.focus(); }, 100);
 }
+window.configurarAcessoOffline = configurarAcessoOffline; // ✅ EXPORTAÇÃO
 
 async function salvarPinOffline() {
     var p1 = (document.getElementById('pin-novo') || {}).value || '';
@@ -163,19 +166,11 @@ async function salvarPinOffline() {
         toast(bioOk ? '✅ PIN e biometria ativados!' : '✅ PIN offline ativado!', 'success');
     } catch(e) {
         toast('Não foi possível salvar o PIN neste navegador', 'error');
+        console.error('[AUTH] Erro ao salvar PIN:', e);
     }
 }
 window.salvarPinOffline = salvarPinOffline;
 
-// ✅ NOVO: Redefinir PIN offline (chamado em Configurações)
-function redefinirPinOffline() {
-    if (!isOnline || !currentUser) {
-        toast('Conecte-se à internet para redefinir o PIN', 'warning');
-        return;
-    }
-    configurarAcessoOffline(currentUser.email);
-}
-window.redefinirPinOffline = redefinirPinOffline;
 // ====================================================================
 
 function abrirLogin() {
@@ -430,23 +425,28 @@ async function loginSucesso(user, senha, lembrarMe) {
     mostrarApp();
     atualizarBadgePlano();
     
-    // ✅ Oferece configurar o acesso offline (1x por conta/aparelho)
+    // ✅ CORREÇÃO: Oferece configurar o acesso offline com logs de debug
     var cfg = lerPinOffline();
+    console.log('[AUTH] Verificando se precisa configurar PIN offline:', {
+        isOnline: isOnline,
+        lembrarMe: lembrarMe,
+        cfg: cfg,
+        userEmail: user.email
+    });
+    
     if (isOnline && lembrarMe) {
-        if (!cfg) {
-            // PIN não existe: oferece criar
-            setTimeout(function() { configurarAcessoOffline(user.email); }, 1200);
-        } else if (cfg.email !== user.email) {
-            // PIN existe mas é de outro email: oferece redefinir
-            setTimeout(function() {
-                confirmar(
-                    '🔐 PIN de outra conta',
-                    'Este aparelho tem um PIN salvo para outro e-mail (' + cfg.email + ').\n\nDeseja redefinir para sua conta atual (' + user.email + ')?',
-                    function(redefinir) {
-                        if (redefinir) configurarAcessoOffline(user.email);
-                    }
-                );
+        if (!cfg || cfg.email !== user.email) {
+            console.log('[AUTH] Chamando configurarAcessoOffline em 1200ms...');
+            setTimeout(function() { 
+                console.log('[AUTH] Executando configurarAcessoOffline agora');
+                if (typeof window.configurarAcessoOffline === 'function') {
+                    window.configurarAcessoOffline(user.email); 
+                } else {
+                    console.error('[AUTH] configurarAcessoOffline não está disponível no window');
+                }
             }, 1200);
+        } else {
+            console.log('[AUTH] PIN já configurado para este e-mail');
         }
     }
     
@@ -539,8 +539,6 @@ async function sincronizarDados() {
     toast('✅ Dados sincronizados!', 'success');
 }
 
-// ============ RECUPERAÇÃO DE SENHA ============
-
 function recuperarSenha() {
     var email = document.getElementById('email').value.trim();
     
@@ -583,8 +581,6 @@ function recuperarSenha() {
 }
 
 console.log('✅ Auth.js carregado (PIN offline + biometria + senha fora do navegador)');
-
-// ============ FUNÇÕES DE EXCLUSÃO DE DADOS E CONTA ============
 
 async function apagarDadosUsuario() {
     if (!currentUser) return;
