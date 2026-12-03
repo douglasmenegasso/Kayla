@@ -1,1173 +1,286 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kayla - Sistema de Venda Consignada | Gestão Inteligente</title>
-<meta name="description" content="Kayla é o sistema completo para gestão de vendas consignadas. Controle clientes, produtos, pedidos e muito mais. Funciona online e offline!">
-<meta name="theme-color" content="#7c5cfc">
-<link rel="icon" type="image/png" href="app/assets/icons/icon-512-dark.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.min.css">
-<style>
-:root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #94a3b8;
-  --accent: #7c5cfc;
-  --accent-soft: #f0ecff;
-  --accent-glow: rgba(124, 92, 252, 0.15);
-  --success: #10b981;
-  --warning: #f59e0b;
-  --border: #e2e8f0;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
-  --shadow-xl: 0 24px 48px rgba(15, 23, 42, 0.12);
-  --radius: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text-primary);
-  line-height: 1.6;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
-
-.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
-body::before {
-  content: '';
-  position: fixed;
-  top: -10%;
-  right: -10%;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.6;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  bottom: -10%;
-  left: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, #e0e7ff 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.5;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-15px) rotate(1deg); }
-}
-
-@keyframes float-delay {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(-1deg); }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.reveal.visible { opacity: 1; transform: translateY(0); }
-
-header {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  padding: 16px 0;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  transition: all 0.3s;
-}
-
-.header-content { display: flex; justify-content: space-between; align-items: center; }
-
-.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.logo img { width: 40px; height: 40px; border-radius: 10px; box-shadow: var(--shadow-sm); }
-.logo-text { font-size: 22px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
-
-.btn-header {
-  background: var(--text-primary);
-  color: #fff;
-  padding: 10px 20px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
-  transition: all 0.3s;
-  box-shadow: var(--shadow-md);
-}
-.btn-header:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); background: #1e293b; }
-
-.hero {
-  padding: 100px 0 80px;
-  text-align: center;
-  position: relative;
-  z-index: 1;
-}
-
-.hero h1 {
-  font-size: 56px;
-  font-weight: 800;
-  margin-bottom: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  animation: fadeUp 0.8s ease-out;
-}
-
-.hero h1 .highlight {
-  background: linear-gradient(135deg, var(--accent) 0%, #9b82fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.hero p {
-  font-size: 20px;
-  color: var(--text-secondary);
-  margin-bottom: 40px;
-  max-width: 640px;
-  margin-left: auto;
-  margin-right: auto;
-  animation: fadeUp 0.8s ease-out 0.15s both;
-  line-height: 1.6;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-  animation: fadeUp 0.8s ease-out 0.3s both;
-}
-
-.btn-primary {
-  background: var(--text-primary);
-  color: #fff;
-  padding: 16px 32px;
-  border-radius: 14px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 16px;
-  transition: all 0.3s;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  box-shadow: var(--shadow-lg);
-}
-.btn-primary:hover { transform: translateY(-3px); box-shadow: var(--shadow-xl); }
-
-.btn-secondary {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  padding: 16px 32px;
-  border-radius: 14px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 16px;
-  transition: all 0.3s;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  box-shadow: var(--shadow-sm);
-}
-.btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-md); }
-
-.coming-soon {
-  background: var(--accent-soft);
-  color: var(--accent);
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.hero-3d {
-  margin-top: 80px;
-  perspective: 1500px;
-  display: flex;
-  justify-content: center;
-  animation: fadeUp 1s ease-out 0.5s both;
-}
-
-.hero-3d-scene {
-  position: relative;
-  width: 300px;
-  height: 400px;
-  transform-style: preserve-3d;
-  animation: float 6s ease-in-out infinite;
-}
-
-.hero-phone {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
-  border-radius: 36px;
-  box-shadow:
-    0 30px 60px rgba(15, 23, 42, 0.12),
-    0 10px 20px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255,255,255,0.9);
-  border: 1px solid var(--border);
-  transform: rotateY(-12deg) rotateX(6deg);
-  transform-style: preserve-3d;
-  overflow: hidden;
-}
-
-.hero-phone::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70px;
-  height: 5px;
-  background: #e2e8f0;
-  border-radius: 10px;
-  z-index: 10;
-}
-
-.phone-screen {
-  position: absolute;
-  inset: 14px;
-  background: #fafafa;
-  border-radius: 26px;
-  padding: 36px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.phone-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.phone-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
-.phone-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #9b82fc); }
-
-.phone-card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
-}
-
-.phone-card-title { font-size: 11px; color: var(--text-tertiary); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-.phone-bar { height: 6px; background: var(--accent-soft); border-radius: 3px; margin-bottom: 6px; }
-.phone-bar.wide { width: 85%; background: linear-gradient(90deg, var(--accent), #9b82fc); }
-.phone-bar.medium { width: 65%; }
-.phone-bar.small { width: 45%; }
-
-.phone-row { display: flex; gap: 10px; }
-.phone-row .phone-card { flex: 1; padding: 12px; }
-
-.phone-stat { font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 2px; }
-.phone-stat-label { font-size: 10px; color: var(--text-tertiary); font-weight: 500; }
-
-.floating-card {
-  position: absolute;
-  background: #fff;
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: var(--shadow-xl);
-  border: 1px solid var(--border);
-  transform-style: preserve-3d;
-}
-
-.floating-card-1 {
-  top: 30px;
-  right: -50px;
-  animation: float-delay 5s ease-in-out infinite;
-  transform: translateZ(50px) rotateY(-8deg);
-}
-
-.floating-card-2 {
-  bottom: 50px;
-  left: -60px;
-  animation: float 7s ease-in-out infinite;
-  transform: translateZ(40px) rotateY(8deg);
-}
-
-.fc-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  margin-bottom: 6px;
-}
-
-.fc-icon.green { background: #d1fae5; }
-.fc-icon.blue { background: #dbeafe; }
-
-.fc-value { font-size: 15px; font-weight: 800; color: var(--text-primary); }
-.fc-label { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
-
-section { position: relative; z-index: 1; }
-
-.section-title {
-  text-align: center;
-  font-size: 38px;
-  font-weight: 800;
-  margin-bottom: 16px;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.section-subtitle {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 18px;
-  margin-bottom: 60px;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-  line-height: 1.6;
-}
-
-.features { padding: 100px 0; }
-
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-}
-
-.feature-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 32px;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.feature-card:hover {
-  box-shadow: var(--shadow-xl);
-  border-color: transparent;
-}
-
-.feature-icon {
-  width: 48px;
-  height: 48px;
-  background: var(--bg);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  margin-bottom: 20px;
-  transition: all 0.3s;
-  border: 1px solid var(--border);
-}
-
-.feature-card:hover .feature-icon {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  transform: translateZ(15px);
-}
-
-.feature-card h3 {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
-
-.feature-card p {
-  color: var(--text-secondary);
-  line-height: 1.7;
-  font-size: 15px;
-}
-
-.screenshots {
-  padding: 100px 0;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.screenshots-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 32px;
-  margin-top: 40px;
-  perspective: 1500px;
-}
-
-.mockup-window {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-style: preserve-3d;
-}
-
-.mockup-window:hover {
-  transform: translateY(-12px) rotateX(2deg);
-  box-shadow: var(--shadow-xl);
-}
-
-.mockup-header {
-  background: #f8fafc;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
-.mockup-dot.red { background: #ef4444; }
-.mockup-dot.yellow { background: #f59e0b; }
-.mockup-dot.green { background: #10b981; }
-
-.mockup-body {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 240px;
-}
-
-.mockup-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 120px;
-  padding-top: 20px;
-}
-
-.mockup-bar {
-  flex: 1;
-  background: var(--accent-soft);
-  border-radius: 6px 6px 0 0;
-  transition: height 0.5s ease;
-}
-
-.mockup-bar.active { background: linear-gradient(180deg, var(--accent), #9b82fc); }
-
-.mockup-list { display: flex; flex-direction: column; gap: 12px; }
-.mockup-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--bg);
-  border-radius: 10px;
-  border: 1px solid var(--border);
-}
-
-.mockup-avatar { width: 36px; height: 36px; border-radius: 8px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 16px; }
-.mockup-info { flex: 1; }
-.mockup-line { height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 6px; }
-.mockup-line.short { width: 60%; }
-.mockup-line.tiny { width: 40%; height: 6px; background: #f1f5f9; margin-bottom: 0; }
-
-.screenshot-caption {
-  padding: 20px 24px;
-  text-align: center;
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--text-primary);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.offline { padding: 100px 0; text-align: center; }
-
-.offline-content { max-width: 800px; margin: 0 auto; }
-
-.offline-icon {
-  width: 72px;
-  height: 72px;
-  background: #d1fae5;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  margin: 0 auto 24px;
-  box-shadow: var(--shadow-md);
-}
-
-.offline h2 {
-  font-size: 38px;
-  font-weight: 800;
-  margin-bottom: 16px;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.offline > .container > .offline-content > p {
-  font-size: 18px;
-  color: var(--text-secondary);
-  margin-bottom: 40px;
-  line-height: 1.7;
-}
-
-.offline-steps {
-  text-align: left;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 40px;
-  margin-top: 40px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
-  position: relative;
-}
-
-.offline-steps::before {
-  content: '';
-  position: absolute;
-  left: 61px;
-  top: 40px;
-  bottom: 40px;
-  width: 2px;
-  background: linear-gradient(180deg, var(--accent-soft), transparent);
-  z-index: 0;
-}
-
-.offline-step {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 32px;
-  align-items: flex-start;
-  position: relative;
-  z-index: 1;
-}
-
-.offline-step:last-child { margin-bottom: 0; }
-
-.step-number {
-  background: var(--surface);
-  color: var(--accent);
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 16px;
-  flex-shrink: 0;
-  border: 2px solid var(--accent-soft);
-  box-shadow: var(--shadow-sm);
-  transition: all 0.3s;
-}
-
-.offline-step:hover .step-number {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-  transform: translateY(-4px) rotate(-5deg);
-  box-shadow: var(--shadow-md);
-}
-
-.step-content h4 { font-size: 17px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary); }
-.step-content p { color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
-
-.qrcode-section {
-  padding: 100px 0;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  text-align: center;
-}
-
-.qrcode-wrapper {
-  display: inline-block;
-  background: var(--surface);
-  padding: 40px;
-  border-radius: var(--radius-lg);
-  margin-top: 40px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
-  transition: all 0.4s;
-}
-
-.qrcode-wrapper:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--shadow-xl);
-}
-
-.qrcode-container {
-  background: #fff;
-  padding: 24px;
-  border-radius: 16px;
-  display: inline-block;
-  position: relative;
-  border: 1px solid var(--border);
-}
-
-.qrcode-container img { 
-  width: 200px; 
-  height: 200px; 
-  display: block; 
-  border-radius: 8px; 
-}
-
-.qrcode-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--accent);
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 800;
-  color: #fff;
-  border: 3px solid #fff;
-  box-shadow: var(--shadow-md);
-}
-
-.qrcode-text {
-  color: var(--text-secondary);
-  margin-top: 20px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.download { padding: 100px 0; text-align: center; }
-
-.download-card {
-  background: var(--surface);
-  border-radius: var(--radius-xl);
-  padding: 70px 40px;
-  max-width: 800px;
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-xl);
-}
-
-.download-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent), #9b82fc, var(--accent));
-}
-
-.download-card::after {
-  content: '';
-  position: absolute;
-  top: -100px;
-  right: -100px;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.download-card h2 {
-  font-size: 36px;
-  font-weight: 800;
-  margin-bottom: 16px;
-  letter-spacing: -0.02em;
-  position: relative;
-  color: var(--text-primary);
-}
-
-.download-card > p {
-  font-size: 18px;
-  color: var(--text-secondary);
-  margin-bottom: 32px;
-  position: relative;
-  line-height: 1.6;
-}
-
-.btn-download {
-  background: var(--text-primary);
-  color: #fff;
-  padding: 18px 40px;
-  border-radius: 14px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 17px;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  transition: all 0.3s;
-  box-shadow: var(--shadow-lg);
-  position: relative;
-}
-
-.btn-download:hover { transform: scale(1.05); box-shadow: var(--shadow-xl); background: #1e293b; }
-
-.download-card .sub-text {
-  margin-top: 24px;
-  font-size: 14px;
-  color: var(--text-tertiary);
-  position: relative;
-}
-
-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 40px 0;
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: 14px;
-  position: relative;
-  z-index: 1;
-}
-
-footer a { color: var(--text-primary); text-decoration: none; font-weight: 600; transition: color 0.3s; }
-footer a:hover { color: var(--accent); }
-
-.footer-links { margin-top: 12px; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
-
-@media (max-width: 768px) {
-  .hero h1 { font-size: 38px; }
-  .hero p { font-size: 17px; }
-  .section-title { font-size: 32px; }
-  .features-grid { grid-template-columns: 1fr; }
-  .screenshots-grid { grid-template-columns: 1fr; }
-  .qrcode-container img { width: 180px; height: 180px; }
-  .offline h2 { font-size: 32px; }
-  .offline-steps { padding: 24px; }
-  .offline-steps::before { left: 21px; }
-  .step-number { width: 40px; height: 40px; font-size: 14px; }
-  .download-card { padding: 50px 24px; }
-  .download-card h2 { font-size: 28px; }
-  .hero-buttons { flex-direction: column; align-items: center; }
-  .btn-primary, .btn-secondary { width: 100%; max-width: 300px; justify-content: center; }
-  .hero-3d-scene { transform: scale(0.85); }
-  .floating-card-1 { right: -20px; }
-  .floating-card-2 { left: -20px; }
-}
-
-@media (max-width: 480px) {
-  .hero h1 { font-size: 32px; }
-  .container { padding: 0 16px; }
-  .section-title { font-size: 28px; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kayla | Venda consignada sem complicação</title>
+  <meta name="description" content="Apresente sua operação de venda consignada, acompanhe clientes, produtos e pedidos e trabalhe mesmo sem internet com o Kayla.">
+  <meta name="theme-color" content="#173f35">
+  <link rel="icon" type="image/png" href="app/assets/icons/icon-512-dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17231f;
+      --muted: #62716b;
+      --cream: #fbfaf5;
+      --paper: #fffefa;
+      --line: #e5e8df;
+      --pine: #173f35;
+      --pine-2: #235747;
+      --berry: #a73843;
+      --gold: #c8943c;
+      --mint: #e6f0e9;
+      --rose: #f8e7e7;
+      --shadow: 0 22px 60px rgba(23, 63, 53, .12);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; line-height: 1.55; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow { color: var(--berry); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .btn { align-items: center; border-radius: 999px; display: inline-flex; font-size: 14px; font-weight: 700; gap: 9px; justify-content: center; padding: 14px 21px; transition: transform .2s, box-shadow .2s, background .2s; }
+    .btn:hover { box-shadow: 0 12px 24px rgba(23, 63, 53, .16); transform: translateY(-2px); }
+    .btn-primary { background: var(--pine); color: #fff; }
+    .btn-primary:hover { background: var(--pine-2); }
+    .btn-light { background: #fff; border: 1px solid rgba(255,255,255,.45); color: var(--pine); }
+    .btn-outline { border: 1px solid var(--line); color: var(--pine); }
+    .btn-outline:hover { border-color: var(--pine); }
+
+    header { background: rgba(251,250,245,.9); border-bottom: 1px solid rgba(229,232,223,.9); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
+    .nav { align-items: center; display: flex; justify-content: space-between; min-height: 76px; }
+    .brand { align-items: center; display: inline-flex; gap: 10px; font-size: 21px; font-weight: 700; letter-spacing: -.04em; }
+    .brand img { border-radius: 11px; height: 38px; width: 38px; }
+    .nav-links { align-items: center; display: flex; gap: 28px; }
+    .nav-links a { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .nav-links a:hover { color: var(--pine); }
+
+    .holiday-strip { background: var(--pine); color: #f8eedc; font-size: 12px; letter-spacing: .02em; padding: 8px 16px; text-align: center; }
+    .holiday-strip strong { color: #fff; }
+    .hero { overflow: hidden; padding: 82px 0 92px; position: relative; }
+    .hero:before, .hero:after { border: 1px solid rgba(200,148,60,.22); border-radius: 50%; content: ''; height: 430px; pointer-events: none; position: absolute; width: 430px; }
+    .hero:before { right: -190px; top: 8px; }
+    .hero:after { border-color: rgba(167,56,67,.12); bottom: -280px; left: -180px; }
+    .hero-grid { align-items: center; display: grid; gap: 70px; grid-template-columns: 1fr .85fr; position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(44px, 6vw, 76px); letter-spacing: -.065em; line-height: 1.02; margin: 17px 0 22px; max-width: 700px; }
+    .hero h1 em { color: var(--berry); font-style: normal; }
+    .hero-copy { color: var(--muted); font-size: 18px; max-width: 580px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 31px 0 26px; }
+    .hero-note { color: var(--muted); font-size: 12px; }
+    .hero-note span { color: var(--gold); font-size: 16px; margin-right: 7px; }
+    .hero-visual { min-height: 450px; position: relative; }
+    .hero-card { background: var(--paper); border: 1px solid var(--line); border-radius: 30px; box-shadow: var(--shadow); padding: 14px; position: absolute; right: 20px; transform: rotate(4deg); width: min(365px, 80vw); }
+    .hero-card img { border-radius: 21px; display: block; height: 435px; object-fit: cover; width: 100%; }
+    .hero-card .placeholder { align-items: center; background: linear-gradient(145deg, #eef5ef, #e3eee7); border-radius: 21px; color: var(--pine); display: flex; flex-direction: column; gap: 8px; height: 435px; justify-content: center; padding: 35px; text-align: center; }
+    .placeholder b { font-size: 17px; }
+    .placeholder small { color: var(--muted); font-size: 12px; }
+    .hero-badge { align-items: center; background: var(--berry); border: 7px solid var(--cream); border-radius: 50%; color: #fff; display: flex; font-size: 12px; font-weight: 700; height: 96px; justify-content: center; line-height: 1.15; position: absolute; right: -4px; text-align: center; top: 28px; transform: rotate(12deg); width: 96px; z-index: 2; }
+    .hero-ribbon { bottom: 54px; left: 0; position: absolute; transform: rotate(-7deg); z-index: 2; }
+    .hero-ribbon span { background: var(--gold); border-radius: 7px; color: #fff; display: inline-block; font-size: 12px; font-weight: 700; padding: 9px 13px; }
+
+    .trust { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); padding: 20px 0; }
+    .trust-row { align-items: center; display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+    .trust-row span { color: var(--muted); font-size: 13px; }
+    .trust-row b { color: var(--pine); font-size: 14px; }
+    section { padding: 105px 0; }
+    .section-head { margin: 0 auto 48px; max-width: 650px; text-align: center; }
+    .section-head h2 { font-size: clamp(33px, 4vw, 50px); letter-spacing: -.055em; line-height: 1.08; margin: 12px 0 15px; }
+    .section-head p { color: var(--muted); font-size: 16px; }
+
+    .features { background: var(--paper); }
+    .feature-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, 1fr); }
+    .feature { border: 1px solid var(--line); border-radius: var(--radius); padding: 25px; transition: transform .2s, box-shadow .2s; }
+    .feature:hover { box-shadow: var(--shadow); transform: translateY(-5px); }
+    .feature-icon { align-items: center; background: var(--mint); border-radius: 13px; color: var(--pine); display: flex; font-size: 21px; height: 45px; justify-content: center; margin-bottom: 20px; width: 45px; }
+    .feature:nth-child(3n) .feature-icon { background: var(--rose); color: var(--berry); }
+    .feature h3 { font-size: 16px; margin-bottom: 8px; }
+    .feature p { color: var(--muted); font-size: 13px; }
+
+    .screens { background: #eef4ef; overflow: hidden; }
+    .screen-grid { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+    .screen-card { background: var(--paper); border: 1px solid var(--line); border-radius: 21px; box-shadow: 0 15px 35px rgba(23,63,53,.08); overflow: hidden; }
+    .screen-frame { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #e7f1ea, #f8eee9); position: relative; }
+    .screen-frame img { display: block; height: 100%; object-fit: cover; width: 100%; }
+    .screen-frame.is-placeholder:before { color: var(--pine); content: 'Adicione sua imagem aqui'; font-size: 14px; font-weight: 700; left: 50%; position: absolute; text-align: center; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+    .screen-frame.is-placeholder:after { color: var(--muted); content: 'assets/screenshots/feature-01.png'; font-size: 11px; left: 50%; position: absolute; text-align: center; top: calc(50% + 25px); transform: translateX(-50%); white-space: nowrap; }
+    .screen-card figcaption { padding: 17px 19px 19px; }
+    .screen-card figcaption b { display: block; font-size: 15px; margin-bottom: 4px; }
+    .screen-card figcaption span { color: var(--muted); font-size: 12px; }
+    .screen-card:nth-child(2) .screen-frame.is-placeholder:after { content: 'assets/screenshots/feature-02.png'; }
+    .screen-card:nth-child(3) .screen-frame.is-placeholder:after { content: 'assets/screenshots/feature-03.png'; }
+    .screen-note { color: var(--muted); font-size: 12px; margin-top: 23px; text-align: center; }
+
+    .offline { background: var(--paper); }
+    .offline-grid { align-items: center; display: grid; gap: 72px; grid-template-columns: .85fr 1fr; }
+    .offline h2 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -.06em; line-height: 1.06; margin: 12px 0 18px; }
+    .offline-copy { color: var(--muted); font-size: 16px; }
+    .steps { display: grid; gap: 24px; }
+    .step { align-items: flex-start; display: flex; gap: 15px; }
+    .step-number { align-items: center; background: var(--pine); border-radius: 50%; color: #fff; display: flex; flex: 0 0 32px; font-size: 13px; font-weight: 700; height: 32px; justify-content: center; }
+    .step h3 { font-size: 15px; margin-bottom: 3px; }
+    .step p { color: var(--muted); font-size: 13px; }
+
+    .lead { background: var(--pine); color: #fff; overflow: hidden; position: relative; }
+    .lead:after { border: 1px solid rgba(255,255,255,.14); border-radius: 50%; content: ''; height: 510px; position: absolute; right: -230px; top: -210px; width: 510px; }
+    .lead-grid { align-items: center; display: grid; gap: 60px; grid-template-columns: 1fr .9fr; position: relative; z-index: 1; }
+    .lead h2 { font-size: clamp(36px, 4vw, 55px); letter-spacing: -.06em; line-height: 1.03; margin: 12px 0 18px; }
+    .lead p { color: #c4d6cc; font-size: 16px; max-width: 480px; }
+    .lead-form { background: #fff; border-radius: 21px; color: var(--ink); padding: 27px; }
+    .lead-form h3 { font-size: 19px; margin-bottom: 6px; }
+    .lead-form p { color: var(--muted); font-size: 13px; margin-bottom: 17px; }
+    .field { display: block; margin-bottom: 11px; }
+    .field span { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+    .field input { border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; padding: 12px; width: 100%; }
+    .field input:focus { border-color: var(--pine); outline: 2px solid rgba(35,87,71,.13); }
+    .lead-form .btn { border: 0; cursor: pointer; margin-top: 4px; width: 100%; }
+    .form-status { color: var(--pine); display: none; font-size: 12px; margin-top: 11px; }
+    .form-status.show { display: block; }
+
+    footer { background: #102d26; color: #b8cbc1; padding: 35px 0; }
+    .footer-row { align-items: center; display: flex; gap: 20px; justify-content: space-between; }
+    footer .brand { color: #fff; }
+    footer .brand img { height: 32px; width: 32px; }
+    footer p, footer a { font-size: 12px; }
+    .footer-links { display: flex; gap: 20px; }
+    footer a:hover { color: #fff; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .offline-grid, .lead-grid { gap: 45px; grid-template-columns: 1fr; }
+      .hero { padding-top: 60px; }
+      .hero-visual { margin: 0 auto; min-height: 470px; width: min(500px, 100%); }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .container { width: min(100% - 28px, 1160px); }
+      .nav-links a:not(.btn) { display: none; }
+      .nav-links { gap: 0; }
+      .hero h1 { font-size: 45px; }
+      .hero-card { right: 14px; width: 78%; }
+      .hero-badge { right: -2px; }
+      .hero-ribbon { left: -2px; }
+      section { padding: 75px 0; }
+      .feature-grid, .screen-grid { grid-template-columns: 1fr; }
+      .screen-frame { aspect-ratio: 16 / 10; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+      .footer-links { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
 </head>
 <body>
+  <div class="holiday-strip">Um fim de ano mais leve para quem vende todos os dias · <strong>Conheça o Kayla</strong></div>
+  <header>
+    <nav class="container nav" aria-label="Navegação principal">
+      <a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a>
+      <div class="nav-links">
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#telas">Telas</a>
+        <a class="btn btn-primary" href="#quero-conhecer">Quero conhecer</a>
+      </div>
+    </nav>
+  </header>
 
-<header>
-  <div class="container">
-    <div class="header-content">
-      <a href="#" class="logo">
-        <img src="app/assets/icons/icon-192-dark.png" alt="Kayla">
-        <span class="logo-text">Kayla</span>
-      </a>
-      <a href="app/index.html" class="btn-header">Acessar App</a>
-    </div>
-  </div>
-</header>
-
-<section class="hero">
-  <div class="container">
-    <h1>Transforme sua Gestão de<br><span class="highlight">Vendas Consignadas</span></h1>
-    <p>O Kayla simplifica o controle de clientes, produtos e pedidos. Uma experiência fluida, online e offline, projetada para quem vende no campo ou no escritório.</p>
-    <div class="hero-buttons">
-      <a href="#download" class="btn-primary">📱 Baixar App <span class="coming-soon">Em Breve</span></a>
-      <a href="app/index.html" class="btn-secondary">💻 Usar no Navegador</a>
-    </div>
-
-    <div class="hero-3d">
-      <div class="hero-3d-scene">
-        <div class="hero-phone">
-          <div class="phone-screen">
-            <div class="phone-header">
-              <div class="phone-title">Dashboard</div>
-              <div class="phone-avatar"></div>
-            </div>
-            <div class="phone-card">
-              <div class="phone-card-title">Vendas do Mês</div>
-              <div class="phone-bar wide"></div>
-              <div class="phone-bar medium"></div>
-              <div class="phone-bar small"></div>
-            </div>
-            <div class="phone-row">
-              <div class="phone-card">
-                <div class="phone-stat">142</div>
-                <div class="phone-stat-label">Pedidos</div>
-              </div>
-              <div class="phone-card">
-                <div class="phone-stat">98%</div>
-                <div class="phone-stat-label">Entregues</div>
-              </div>
-            </div>
-            <div class="phone-card">
-              <div class="phone-card-title">Clientes Ativos</div>
-              <div class="phone-bar wide"></div>
-              <div class="phone-bar medium"></div>
-            </div>
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Gestão consignada, do seu jeito</span>
+          <h1>Venda melhor. <em>Organize tudo.</em></h1>
+          <p class="hero-copy">O Kayla reúne clientes, produtos, pedidos e resultados em uma experiência simples para quem precisa vender no campo, na loja ou de onde estiver.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quero-conhecer">Quero saber mais <span>→</span></a>
+            <a class="btn btn-outline" href="app/index.html">Acessar versão web</a>
           </div>
+          <p class="hero-note"><span>✦</span> Disponível para navegador e preparado para acompanhar você no celular.</p>
         </div>
-        <div class="floating-card floating-card-1">
-          <div class="fc-icon green">✓</div>
-          <div class="fc-value">R$ 12.450</div>
-          <div class="fc-label">Faturamento</div>
-        </div>
-        <div class="floating-card floating-card-2">
-          <div class="fc-icon blue">📦</div>
-          <div class="fc-value">38</div>
-          <div class="fc-label">Novos Pedidos</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="features">
-  <div class="container">
-    <h2 class="section-title reveal">Funcionalidades que Impulsionam seu Negócio</h2>
-    <p class="section-subtitle reveal">Ferramentas poderosas e intuitivas para você focar no que realmente importa: vender mais.</p>
-    <div class="features-grid">
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">⚡</div>
-        <h3>Vendas Ágeis</h3>
-        <p>Escaneie códigos de barras ou QR codes e adicione produtos ao pedido em segundos. Interface pensada para máxima agilidade no dia a dia.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">👥</div>
-        <h3>Gestão de Clientes 360°</h3>
-        <p>Centralize o cadastro e o histórico completo de compras e devoluções de cada cliente em um só lugar, de forma organizada.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">🏷️</div>
-        <h3>Controle de Estoque</h3>
-        <p>Organize seus produtos com código, nome e preço. Mantenha seu inventário sempre atualizado, profissional e sem erros.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">📦</div>
-        <h3>Pedidos em Tempo Real</h3>
-        <p>Acompanhe o status de cada entrega. Saiba instantaneamente se o pedido foi Enviado, Finalizado ou Devolvido.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">📊</div>
-        <h3>Relatórios Estratégicos</h3>
-        <p>Visualize faturamento, itens devolvidos e desempenho por cliente com dashboards claros, precisos e em tempo real.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">📄</div>
-        <h3>Documentação Profissional</h3>
-        <p>Gere PDFs personalizados com a identidade visual da sua empresa e compartilhe diretamente pelo WhatsApp ou e-mail.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">📱</div>
-        <h3>Sincronização Multicanal</h3>
-        <p>Comece no celular, finalize no computador. Seus dados sincronizam automaticamente entre todos os seus dispositivos.</p>
-      </div>
-      
-      <div class="feature-card tilt-3d reveal">
-        <div class="feature-icon">🔒</div>
-        <h3>Segurança de Dados</h3>
-        <p>Informações protegidas com criptografia de ponta e acesso controlado por login seguro com e-mail e senha.</p>
-      </div>
-      
-    </div>
-  </div>
-</section>
-
-<section class="screenshots">
-  <div class="container">
-    <h2 class="section-title reveal">Interface Intuitiva e Moderna</h2>
-    <p class="section-subtitle reveal">Design limpo e pensado para facilitar o seu dia a dia, sem complicações.</p>
-    <div class="screenshots-grid">
-      
-      <div class="mockup-window reveal">
-        <div class="mockup-header">
-          <div class="mockup-dot red"></div>
-          <div class="mockup-dot yellow"></div>
-          <div class="mockup-dot green"></div>
-        </div>
-        <div class="mockup-body">
-          <div style="font-weight:700; font-size:18px; margin-bottom:8px;">Nova Venda</div>
-          <div style="display:flex; gap:8px; margin-bottom:16px;">
-            <div style="flex:1; height:36px; background:#f1f5f9; border-radius:8px; border:1px solid #e2e8f0;"></div>
-            <div style="width:36px; height:36px; background:var(--accent); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px;">📷</div>
+        <div class="hero-visual" aria-label="Prévia da interface do Kayla">
+          <!-- IMAGEM PRINCIPAL: substitua o caminho abaixo pela tela que deseja destacar no hero. -->
+          <div class="hero-card">
+            <img src="assets/screenshots/hero-dashboard.png" alt="Tela principal do dashboard Kayla" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+            <div class="placeholder" style="display:none"><b>Prévia do Kayla</b><small>Adicione a tela principal em<br>assets/screenshots/hero-dashboard.png</small></div>
           </div>
-          <div class="mockup-list">
-            <div class="mockup-item">
-              <div class="mockup-avatar">👕</div>
-              <div class="mockup-info">
-                <div class="mockup-line" style="width:70%"></div>
-                <div class="mockup-line tiny"></div>
-              </div>
-              <div style="font-weight:700; font-size:14px;">R$ 49,90</div>
-            </div>
-            <div class="mockup-item">
-              <div class="mockup-avatar">👖</div>
-              <div class="mockup-info">
-                <div class="mockup-line" style="width:60%"></div>
-                <div class="mockup-line tiny"></div>
-              </div>
-              <div style="font-weight:700; font-size:14px;">R$ 89,90</div>
-            </div>
-          </div>
-        </div>
-        <div class="screenshot-caption">Vendas com Scanner</div>
-      </div>
-
-      <div class="mockup-window reveal">
-        <div class="mockup-header">
-          <div class="mockup-dot red"></div>
-          <div class="mockup-dot yellow"></div>
-          <div class="mockup-dot green"></div>
-        </div>
-        <div class="mockup-body">
-          <div style="font-weight:700; font-size:18px; margin-bottom:16px;">Meus Clientes</div>
-          <div class="mockup-list">
-            <div class="mockup-item">
-              <div class="mockup-avatar" style="background:#dbeafe;">👤</div>
-              <div class="mockup-info">
-                <div class="mockup-line" style="width:80%"></div>
-                <div class="mockup-line tiny" style="width:50%"></div>
-              </div>
-              <div style="color:var(--success); font-size:12px; font-weight:600;">Ativo</div>
-            </div>
-            <div class="mockup-item">
-              <div class="mockup-avatar" style="background:#fce7f3;">👤</div>
-              <div class="mockup-info">
-                <div class="mockup-line" style="width:70%"></div>
-                <div class="mockup-line tiny" style="width:40%"></div>
-              </div>
-              <div style="color:var(--success); font-size:12px; font-weight:600;">Ativo</div>
-            </div>
-            <div class="mockup-item">
-              <div class="mockup-avatar" style="background:#fef3c7;">👤</div>
-              <div class="mockup-info">
-                <div class="mockup-line" style="width:65%"></div>
-                <div class="mockup-line tiny" style="width:45%"></div>
-              </div>
-              <div style="color:var(--warning); font-size:12px; font-weight:600;">Pendente</div>
-            </div>
-          </div>
-        </div>
-        <div class="screenshot-caption">Gestão de Clientes</div>
-      </div>
-
-      <div class="mockup-window reveal">
-        <div class="mockup-header">
-          <div class="mockup-dot red"></div>
-          <div class="mockup-dot yellow"></div>
-          <div class="mockup-dot green"></div>
-        </div>
-        <div class="mockup-body">
-          <div style="font-weight:700; font-size:18px; margin-bottom:16px;">Relatório Mensal</div>
-          <div style="display:flex; gap:12px; margin-bottom:16px;">
-            <div style="flex:1; background:var(--accent-soft); padding:12px; border-radius:10px; text-align:center;">
-              <div style="font-size:20px; font-weight:800; color:var(--accent);">R$ 15k</div>
-              <div style="font-size:11px; color:var(--text-tertiary);">Faturamento</div>
-            </div>
-            <div style="flex:1; background:#d1fae5; padding:12px; border-radius:10px; text-align:center;">
-              <div style="font-size:20px; font-weight:800; color:var(--success);">92%</div>
-              <div style="font-size:11px; color:var(--text-tertiary);">Taxa de Entrega</div>
-            </div>
-          </div>
-          <div class="mockup-chart">
-            <div class="mockup-bar" style="height:40%"></div>
-            <div class="mockup-bar" style="height:65%"></div>
-            <div class="mockup-bar active" style="height:85%"></div>
-            <div class="mockup-bar" style="height:55%"></div>
-            <div class="mockup-bar" style="height:70%"></div>
-            <div class="mockup-bar" style="height:90%"></div>
-          </div>
-        </div>
-        <div class="screenshot-caption">Histórico e Relatórios</div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<section class="offline">
-  <div class="container">
-    <div class="offline-content">
-      <div class="offline-icon reveal"></div>
-      <h2 class="reveal">Trabalhe Sem Limites,<br>Com ou Sem Internet</h2>
-      <p class="reveal">O Kayla foi projetado para a realidade do vendedor moderno. Após o primeiro login, você pode usar o app completamente offline e sincronizar automaticamente quando reconectar.</p>
-      
-      <div class="offline-steps reveal">
-        <div class="offline-step">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>Primeiro Acesso Online</h4>
-            <p>Faça login com conexão à internet. O app baixa e armazena com segurança todos os seus dados (clientes, produtos, pedidos) no dispositivo.</p>
-          </div>
-        </div>
-        
-        <div class="offline-step">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>Uso Offline Completo</h4>
-            <p>Sem internet? Sem problema! Cadastre novos clientes, adicione produtos e registre vendas normalmente. Tudo fica salvo localmente.</p>
-          </div>
-        </div>
-        
-        <div class="offline-step">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>Sincronização Automática</h4>
-            <p>Quando a conexão retornar, o app detecta e sincroniza todos os dados com a nuvem em segundo plano. Nenhuma informação é perdida.</p>
-          </div>
-        </div>
-        
-        <div class="offline-step">
-          <div class="step-number">4</div>
-          <div class="step-content">
-            <h4>Acesso Universal</h4>
-            <p>Seus dados ficam seguros na nuvem e podem ser acessados de qualquer dispositivo autorizado, a qualquer momento.</p>
-          </div>
+          <div class="hero-badge">feito para<br>vender mais</div>
+          <div class="hero-ribbon"><span>Online + offline</span></div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="qrcode-section">
-  <div class="container">
-    <h2 class="section-title reveal">Acesse pelo Celular</h2>
-    <p class="section-subtitle reveal">Escaneie o QR Code abaixo para abrir o app diretamente no seu smartphone</p>
-    <div class="qrcode-wrapper reveal">
-      <div class="qrcode-container">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://kayla.app.br/app&color=000000&bgcolor=ffffff&margin=15&ecc=H" alt="QR Code Kayla">
-        <div class="qrcode-overlay">K</div>
+    <div class="trust"><div class="container trust-row"><span>Uma operação mais clara para</span><b>Clientes</b><b>Produtos</b><b>Pedidos</b><b>Relatórios</b><b>Sincronização</b></div></div>
+
+    <section class="features" id="funcionalidades">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Tudo em um só lugar</span><h2>Menos planilhas. Mais tempo para vender.</h2><p>Recursos pensados para deixar sua rotina mais organizada, rápida e profissional.</p></div>
+        <div class="feature-grid">
+          <article class="feature"><div class="feature-icon">⌁</div><h3>Venda com scanner</h3><p>Busque produtos por código de barras ou QR Code e monte pedidos em poucos toques.</p></article>
+          <article class="feature"><div class="feature-icon">♧</div><h3>Clientes 360°</h3><p>Tenha cadastro, histórico de compras e devoluções sempre à mão.</p></article>
+          <article class="feature"><div class="feature-icon">▣</div><h3>Estoque organizado</h3><p>Controle código, nome, preço e disponibilidade dos produtos com clareza.</p></article>
+          <article class="feature"><div class="feature-icon">◷</div><h3>Pedidos e devoluções</h3><p>Acompanhe cada etapa e mantenha o histórico da sua operação atualizado.</p></article>
+          <article class="feature"><div class="feature-icon">▥</div><h3>Relatórios úteis</h3><p>Veja faturamento, entregas e desempenho para decidir com mais segurança.</p></article>
+          <article class="feature"><div class="feature-icon">▤</div><h3>PDF profissional</h3><p>Gere documentos personalizados com a identidade da sua empresa.</p></article>
+          <article class="feature"><div class="feature-icon">⇄</div><h3>Sincronização</h3><p>Comece no celular e continue no computador com seus dados conectados.</p></article>
+          <article class="feature"><div class="feature-icon">⌑</div><h3>Planos Grátis e PRO</h3><p>Escolha o ritmo que faz sentido para o seu negócio e evolua quando quiser.</p></article>
+        </div>
       </div>
-      <div class="qrcode-text">📱 Aponte a câmera do seu celular</div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="download" id="download">
-  <div class="container">
-    <div class="download-card reveal">
-      <h2>Leve o Kayla para Qualquer Lugar</h2>
-      <p>Disponível para Android em breve. Instale e tenha o poder da gestão consignada sempre na palma da sua mão.</p>
-            <a href="#" class="btn-download" onclick="alert('APK em desenvolvimento!\n\nEm breve estará disponível para download.\n\nEnquanto isso, use a versão web: kayla.app.br/app'); return false;">
-        📥 Baixar APK
-        <span class="coming-soon">Em Breve</span>
-      </a>
-      <p class="sub-text">Ou acesse agora pelo navegador: <strong>kayla.app.br/app</strong></p>
-    </div>
-  </div>
-</section>
+    <section class="screens" id="telas">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Veja o produto em ação</span><h2>Uma interface que fala a língua da sua rotina.</h2><p>Quando você enviar as telas reais, basta colocá-las nos caminhos indicados abaixo. Os espaços já estão preparados para elas.</p></div>
+        <div class="screen-grid">
+          <!-- IMAGEM 01: salve a tela de vendas como assets/screenshots/feature-01.png -->
+          <figure class="screen-card"><div class="screen-frame is-placeholder"><img src="assets/screenshots/feature-01.png" alt="Tela de vendas com scanner" onerror="this.style.display='none'"></div><figcaption><b>Venda com agilidade</b><span>Scanner, carrinho e finalização do pedido.</span></figcaption></figure>
+          <!-- IMAGEM 02: salve a tela de clientes como assets/screenshots/feature-02.png -->
+          <figure class="screen-card"><div class="screen-frame is-placeholder"><img src="assets/screenshots/feature-02.png" alt="Tela de gestão de clientes" onerror="this.style.display='none'"></div><figcaption><b>Clientes sempre por perto</b><span>Cadastros, histórico e acompanhamento.</span></figcaption></figure>
+          <!-- IMAGEM 03: salve a tela de relatórios como assets/screenshots/feature-03.png -->
+          <figure class="screen-card"><div class="screen-frame is-placeholder"><img src="assets/screenshots/feature-03.png" alt="Tela de relatórios Kayla" onerror="this.style.display='none'"></div><figcaption><b>Decisões com dados</b><span>Faturamento, entregas e visão da operação.</span></figcaption></figure>
+        </div>
+        <p class="screen-note">Você pode trocar os três arquivos acima por JPG ou WebP; nesse caso, atualize também a extensão no `index.html`.</p>
+      </div>
+    </section>
 
-<footer>
-  <div class="container">
-    <p>&copy; 2026 Kayla - Sistema de Venda Consignada. Todos os direitos reservados.</p>
-    <div class="footer-links">
-      <a href="app/index.html">Acessar App</a>
-      <a href="mailto:contato@kayla.app.br">Fale Conosco</a>
-    </div>
-  </div>
-</footer>
+    <section class="offline">
+      <div class="container offline-grid">
+        <div><span class="eyebrow">Feito para a vida real</span><h2>Sem internet? Seu trabalho continua.</h2><p class="offline-copy">Depois do primeiro acesso, o Kayla permite seguir com a operação mesmo quando a conexão falha. Quando a internet volta, seus dados sincronizam novamente.</p></div>
+        <div class="steps">
+          <div class="step"><span class="step-number">1</span><div><h3>Acesse uma vez</h3><p>Faça o primeiro login conectado e carregue seus dados com segurança.</p></div></div>
+          <div class="step"><span class="step-number">2</span><div><h3>Trabalhe sem parar</h3><p>Cadastre clientes, produtos e vendas mesmo em áreas sem sinal.</p></div></div>
+          <div class="step"><span class="step-number">3</span><div><h3>Sincronize ao reconectar</h3><p>O Kayla retoma a conexão e mantém sua operação atualizada.</p></div></div>
+        </div>
+      </div>
+    </section>
 
-<script>
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    <section class="lead" id="quero-conhecer">
+      <div class="container lead-grid">
+        <div><span class="eyebrow" style="color:#e5c27d">Próximo passo</span><h2>Quer acompanhar as novidades do Kayla?</h2><p>Deixe seu contato e receba informações sobre o produto, novidades e disponibilidade para Android, iOS e web.</p></div>
+        <!-- Para captura real, substitua o comportamento do formulário no script por um endpoint de seu CRM/form provider. -->
+        <form class="lead-form" id="lead-form">
+          <h3>Quero conhecer o Kayla</h3><p>É rápido. Prometemos não encher sua caixa de entrada.</p>
+          <label class="field"><span>Seu nome</span><input name="name" type="text" placeholder="Como podemos chamar você?" required></label>
+          <label class="field"><span>Seu melhor e-mail</span><input name="email" type="email" placeholder="voce@empresa.com" required></label>
+          <button class="btn btn-primary" type="submit">Enviar meu interesse <span>→</span></button>
+          <div class="form-status" id="form-status" role="status">Obrigado! Seu interesse foi registrado neste navegador. Para capturar leads de verdade, conecte este formulário a seu CRM.</div>
+        </form>
+      </div>
+    </section>
+  </main>
 
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  <footer><div class="container footer-row"><a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a><p>© 2026 Kayla · Venda consignada mais simples.</p><div class="footer-links"><a href="app/index.html">Acessar app</a><a href="mailto:contato@kayla.app.br">Fale conosco</a></div></div></footer>
 
-document.querySelectorAll('.tilt-3d').forEach(card => {
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateX = ((y - centerY) / centerY) * -5;
-    const rotateY = ((x - centerX) / centerX) * 5;
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
-  });
-  
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
-  });
-});
+  <script>
+    // Captura local provisória. Para leads reais, troque por seu endpoint/CRM neste ponto.
+    document.getElementById('lead-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(this));
+      const leads = JSON.parse(localStorage.getItem('kayla_leads') || '[]');
+      leads.push({ ...data, createdAt: new Date().toISOString() });
+      localStorage.setItem('kayla_leads', JSON.stringify(leads));
+      document.getElementById('form-status').classList.add('show');
+      this.querySelector('button').textContent = 'Interesse registrado ✓';
+      this.reset();
+    });
 
-const header = document.querySelector('header');
-window.addEventListener('scroll', () => {
-  if (window.pageYOffset > 50) {
-    header.style.boxShadow = '0 4px 20px rgba(15, 23, 42, 0.06)';
-  } else {
-    header.style.boxShadow = 'none';
-  }
-});
-</script>
-
-<script>
-// Registrar visita
-async function registrarVisita(page) {
-    try {
+    // Registro de visita já usado pelo projeto; mantido apenas na landing page.
+    window.addEventListener('load', async () => {
+      try {
         await fetch('https://xwwklngrkvdwgiinycvt.supabase.co/functions/v1/registrar-visita', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ page: page })
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: 'site' })
         });
-        console.log('Visita registrada:', page);
-    } catch (error) {
-        console.error('Erro ao registrar visita:', error);
-    }
-}
-
-window.addEventListener('load', () => {
-    registrarVisita('site');
-    console.log('Visita da landing page registrada');
-});
-</script>
-  
+      } catch (error) { console.debug('Registro de visita indisponível:', error); }
+    });
+  </script>
 </body>
 </html>
-
