@@ -3,6 +3,19 @@
 // ============ HISTÓRICO DE VERSÕES (DEFINIÇÃO) ============
 var HISTORICO_VERSOES = [
     { 
+        versao: '5.5.0', 
+        data: '03/12/2026', 
+        mudancas: [
+            '🔐 Sua senha não fica mais guardada no aparelho',
+            '🔑 Acesso offline por PIN de 4 a 6 números',
+            '🖐️ Desbloqueio por digital / Face ID (aparelhos compatíveis)',
+            '🛡️ Correção de segurança na tela de redefinir senha',
+            '📄 Política de Privacidade publicada e linkada no login',
+            '✅ Botão Voltar da tela Criar Conta corrigido',
+            '🔒 Reforço de permissões do banco (servidor)'
+        ] 
+    },
+    { 
         versao: '5.4.2', 
         data: '30/06/2026', 
         mudancas: [
