@@ -857,15 +857,10 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     historicoDevolucoes.forEach(function(dev) {
         if (dev.itens) {
             dev.itens.forEach(function(itemDev) {
+                // ✅ CORREÇÃO: usar apenas o código como chave (evita soma tripla)
                 var codigoKey = 'cod_' + (itemDev.codigo || '');
-                var nomeKey = 'nome_' + (itemDev.nome || '').toLowerCase().trim();
-                var produtoIdKey = 'id_' + (itemDev.produto_id || '');
                 if (!itensDevolvidosMap[codigoKey]) itensDevolvidosMap[codigoKey] = 0;
-                if (!itensDevolvidosMap[nomeKey]) itensDevolvidosMap[nomeKey] = 0;
-                if (!itensDevolvidosMap[produtoIdKey]) itensDevolvidosMap[produtoIdKey] = 0;
                 itensDevolvidosMap[codigoKey] += (itemDev.qtd || 0);
-                itensDevolvidosMap[nomeKey] += (itemDev.qtd || 0);
-                itensDevolvidosMap[produtoIdKey] += (itemDev.qtd || 0);
                 totalDevolvido += parseFloat(itemDev.total || 0);
             });
         }
@@ -889,19 +884,30 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     html += '<div class="modal-sub" style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px">' + pedido.cliente_nome + '</div>';
     html += '<div class="modal-sub">Pedido #' + pedidoId.toString().substr(0,8) + '</div>';
 
+    // ✅ CORREÇÃO: Calcular o total de itens originais (vendidos)
+    var totalItensOriginais = 0;
+    itensVendidos.forEach(function(item) {
+        var qtdAtual = parseInt(item.qtd) || 0;
+        var qtdDevolvida = itensDevolvidosMap['cod_' + (item.codigo || '')] || 0;
+        totalItensOriginais += (qtdAtual + qtdDevolvida);
+    });
+
     // Cabeçalho
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">';
     html += '<div><div style="font-size:12px;color:var(--text2)">Data</div><div style="font-weight:600">' + new Date(pedido.created_at).toLocaleDateString('pt-BR') + '</div></div>';
     html += '<div><div style="font-size:12px;color:var(--text2)">Status</div><div style="font-weight:600;color:' + (pedido.status === 'finalizado' ? 'var(--success)' : 'var(--error)') + '">' + pedido.status.toUpperCase() + '</div></div>';
-    html += '<div><div style="font-size:12px;color:var(--text2)">Total</div><div style="font-weight:700;color:var(--accent);font-size:18px">R$ ' + parseFloat(pedido.total).toFixed(2).replace('.',',') + '</div></div>';
-    html += '<div><div style="font-size:12px;color:var(--text2)">Itens</div><div style="font-weight:600">' + pedido.itens + ' unidades</div></div>';
+    html += '<div><div style="font-size:12px;color:var(--text2)">Itens</div><div style="font-weight:600">' + totalItensOriginais + ' unidades</div></div>';
+    html += '<div><div style="font-size:12px;color:var(--text2)">Status Atual</div><div style="font-weight:600">' + pedido.status.toUpperCase() + '</div></div>';
     html += '</div></div>';
 
-    // Resumo financeiro (SEMPRE no topo)
-    var liquido = parseFloat(pedido.total) - totalDevolvido;
+    // ✅ CORREÇÃO: Resumo financeiro - o campo pedido.total já está líquido
+    // Então: total_original = pedido.total + totalDevolvido
+    var totalOriginal = parseFloat(pedido.total) + totalDevolvido;
+    var liquido = totalOriginal - totalDevolvido;  // = pedido.total
+
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
-    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Total Vendido</span><strong style="color:var(--success);font-size:16px">R$ ' + parseFloat(pedido.total).toFixed(2).replace('.',',') + '</strong></div>';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Total Vendido</span><strong style="color:var(--success);font-size:16px">R$ ' + totalOriginal.toFixed(2).replace('.',',') + '</strong></div>';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Total Devolvido</span><strong style="color:var(--warning);font-size:16px">R$ ' + totalDevolvido.toFixed(2).replace('.',',') + '</strong></div>';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:2px solid var(--border)"><span style="font-weight:700">Líquido a Receber</span><strong style="color:var(--accent);font-size:20px">R$ ' + liquido.toFixed(2).replace('.',',') + '</strong></div>';
     html += '</div>';
@@ -920,19 +926,18 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     } else {
         html += '<div class="detalhe-scroll">';
         itensVendidos.forEach(function(item) {
-            var qtdVendida = parseInt(item.qtd) || 0;
-            var qtdDevolvida = 0;
-            qtdDevolvida += (itensDevolvidosMap['cod_' + (item.codigo || '')] || 0);
-            qtdDevolvida += (itensDevolvidosMap['nome_' + (item.nome || '').toLowerCase().trim()] || 0);
-            qtdDevolvida += (itensDevolvidosMap['id_' + (item.produto_id || '')] || 0);
-            if (qtdDevolvida > qtdVendida) qtdDevolvida = qtdVendida;
-            var qtdRestante = qtdVendida - qtdDevolvida;
-            var itemTotal = parseFloat(item.total) || (parseFloat(item.preco) * qtdVendida) || 0;
+            var qtdAtual = parseInt(item.qtd) || 0;
+            // ✅ CORREÇÃO: usar apenas o código para buscar devoluções (critério único)
+            var qtdDevolvida = itensDevolvidosMap['cod_' + (item.codigo || '')] || 0;
+            // A quantidade original era a atual + o que foi devolvido
+            var qtdOriginal = qtdAtual + qtdDevolvida;
+            var qtdRestante = qtdAtual;  // o que sobrou é a quantidade atual
+            var itemTotal = parseFloat(item.total) || (parseFloat(item.preco) * qtdOriginal) || 0;
             html += '<div style="background:#1a1a24;padding:12px;margin-bottom:8px;border-radius:8px">';
             html += '<div style="font-weight:600;font-size:14px;margin-bottom:4px">' + (item.nome || 'Sem nome') + '</div>';
             html += '<div style="font-size:12px;color:#a0a0b0;margin-bottom:8px">Código: ' + (item.codigo || 'N/A') + '</div>';
             html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">';
-            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Vendido</div><div style="font-weight:700;color:var(--success);font-size:16px">' + qtdVendida + 'x</div></div>';
+            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Vendido</div><div style="font-weight:700;color:var(--success);font-size:16px">' + qtdOriginal + 'x</div></div>';
             html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Devolvido</div><div style="font-weight:700;color:' + (qtdDevolvida > 0 ? 'var(--warning)' : 'var(--text2)') + ';font-size:16px">' + qtdDevolvida + 'x</div></div>';
             html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Restante</div><div style="font-weight:700;color:var(--accent);font-size:16px">' + qtdRestante + 'x</div></div>';
             html += '</div>';
