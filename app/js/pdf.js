@@ -69,15 +69,17 @@ async function gerarPDFPedido(pedido) {
             return y;
         }
 
-        // ========== DESENHAR CABEÇALHO DA TABELA ==========
+        // ========== CABEÇALHO DA TABELA (✅ com colunas de devolução) ==========
         function desenharCabecalhoTabela(y) {
             doc.setFillColor(44, 44, 52); doc.setDrawColor(44, 44, 52);
             doc.rect(15, y - 4, 180, 8, 'FD');
-            doc.setFontSize(8); doc.setFont('helvetica', 'bold'); doc.setTextColor(255, 255, 255);
+            doc.setFontSize(7); doc.setFont('helvetica', 'bold'); doc.setTextColor(255, 255, 255);
             doc.text('PRODUTO', 20, y + 2);
-            doc.text('QTD', 105, y + 2, { align: 'center' });
-            doc.text('PREÇO UNIT.', 135, y + 2, { align: 'right' });
-            doc.text('TOTAL', 185, y + 2, { align: 'right' });
+            doc.text('ENV.', 106, y + 2, { align: 'center' });
+            doc.text('DEV.', 120, y + 2, { align: 'center' });
+            doc.text('REST.', 134, y + 2, { align: 'center' });
+            doc.text('PREÇO UN.', 162, y + 2, { align: 'right' });
+            doc.text('TOTAL', 190, y + 2, { align: 'right' });
             y += 10;
             doc.setDrawColor(0); doc.setLineWidth(0.2); doc.line(15, y, 195, y);
             return y + 4;
@@ -111,7 +113,7 @@ async function gerarPDFPedido(pedido) {
         doc.setFontSize(10); doc.setTextColor(80); doc.setFont('helvetica', 'normal');
         doc.text('Pedido #' + pedido.id.toString().substr(0,8), 20, y + 5);
         doc.text('Data: ' + new Date(pedido.created_at).toLocaleDateString('pt-BR'), 20, y + 12);
-        doc.text('Status: ' + pedido.status.toUpperCase(), 20, y + 19);
+        doc.text('Status: ' + String(pedido.status || 'aberto').toUpperCase(), 20, y + 19);
 
         // Cliente
         y += 45;
@@ -143,33 +145,106 @@ async function gerarPDFPedido(pedido) {
             try { itens = JSON.parse(pedido.itens_json); } catch(e) {}
         }
 
+        // ========== ✅ HISTÓRICO DE DEVOLUÇÕES (mesma lógica da tela) ==========
+        var historicoDevolucoes = [];
+        if (pedido.historico_devolucoes) {
+            try { historicoDevolucoes = JSON.parse(pedido.historico_devolucoes) || []; } catch(e) { historicoDevolucoes = []; }
+        }
+
+        var totalDevolvido = 0;
+        var devPorChave = {};
+        historicoDevolucoes.forEach(function(dev) {
+            if (!dev.itens) return;
+            dev.itens.forEach(function(itemDev) {
+                var cod = String(itemDev.codigo || '');
+                var chave = cod ? ('cod_' + cod) : ('nome_' + String(itemDev.nome || '').toLowerCase().trim());
+                if (!devPorChave[chave]) {
+                    devPorChave[chave] = {
+                        qtd: 0,
+                        nome: itemDev.nome || 'Sem nome',
+                        codigo: cod,
+                        preco: parseFloat(itemDev.preco) || 0
+                    };
+                }
+                devPorChave[chave].qtd += (parseInt(itemDev.qtd) || 0);
+                if (!devPorChave[chave].preco) devPorChave[chave].preco = parseFloat(itemDev.preco) || 0;
+                totalDevolvido += parseFloat(itemDev.total || 0);
+            });
+        });
+
+        // ✅ Lista completa: itens atuais + itens devolvidos integralmente
+        var linhas = [];
+        var chaveUsada = {};
+        itens.forEach(function(item) {
+            var cod = String(item.codigo || '');
+            var chave = cod ? ('cod_' + cod) : ('nome_' + String(item.nome || '').toLowerCase().trim());
+            var qtdAtual = parseInt(item.qtd) || 0;
+            var qtdDev = 0;
+            if (!chaveUsada[chave]) {
+                qtdDev = devPorChave[chave] ? devPorChave[chave].qtd : 0;
+                chaveUsada[chave] = true;
+            }
+            linhas.push({
+                nome: item.nome || 'Sem nome',
+                codigo: cod,
+                preco: parseFloat(item.preco) || 0,
+                enviado: qtdAtual + qtdDev,
+                devolvido: qtdDev,
+                restante: qtdAtual,
+                valor: parseFloat(item.total) || ((parseFloat(item.preco) || 0) * qtdAtual),
+                integral: false
+            });
+        });
+        Object.keys(devPorChave).forEach(function(chave) {
+            if (chaveUsada[chave]) return;
+            var d = devPorChave[chave];
+            linhas.push({
+                nome: d.nome,
+                codigo: d.codigo,
+                preco: d.preco,
+                enviado: d.qtd,
+                devolvido: d.qtd,
+                restante: 0,
+                valor: 0,
+                integral: true
+            });
+        });
+
+        var totalOriginal = parseFloat(pedido.total) + totalDevolvido;
+        var liquido = parseFloat(pedido.total);
+
         // ========== DESENHAR CADA ITEM (com quebra automática) ==========
-        var ALTURA_ITEM = 16; // espaço que cada item ocupa
-        if (itens.length > 0) {
-            itens.forEach(function(item) {
-                // Se não cabe na página atual -> quebra e repete cabeçalho
+        var ALTURA_ITEM = 16;
+        if (linhas.length > 0) {
+            linhas.forEach(function(l) {
                 if (y + ALTURA_ITEM > LIMITE_QUEBRA) {
                     novaPagina();
                     y = 20;
                     y = desenharCabecalhoTabela(y);
                 }
-                var nome = item.nome || 'Sem nome';
-                var codigo = item.codigo || '';
-                var qtd = parseInt(item.qtd) || 0;
-                var preco = parseFloat(item.preco) || 0;
-                var total = parseFloat(item.total) || (qtd * preco);
 
                 doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.setTextColor(0);
-                doc.text(nome, 20, y);
-                if (codigo) {
+                doc.text(l.nome, 20, y);
+                if (l.codigo) {
                     doc.setFontSize(7); doc.setFont('helvetica', 'normal'); doc.setTextColor(120);
-                    doc.text('Cód: ' + codigo, 20, y + 4);
+                    doc.text('Cód: ' + l.codigo, 20, y + 4);
                 }
+                if (l.integral) {
+                    doc.setFontSize(7); doc.setFont('helvetica', 'italic'); doc.setTextColor(180, 100, 20);
+                    doc.text('devolvido integralmente', 20, y + 8);
+                }
+
                 doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(0);
-                doc.text(qtd + 'x', 105, y + 2, { align: 'center' });
-                doc.text('R$ ' + preco.toFixed(2).replace('.',','), 135, y + 2, { align: 'right' });
+                doc.text(String(l.enviado), 106, y + 2, { align: 'center' });
+                if (l.devolvido > 0) { doc.setTextColor(180, 100, 20); }
+                doc.text(String(l.devolvido), 120, y + 2, { align: 'center' });
+                doc.setTextColor(0);
                 doc.setFont('helvetica', 'bold');
-                doc.text('R$ ' + total.toFixed(2).replace('.',','), 185, y + 2, { align: 'right' });
+                doc.text(String(l.restante), 134, y + 2, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.text('R$ ' + l.preco.toFixed(2).replace('.',','), 162, y + 2, { align: 'right' });
+                doc.setFont('helvetica', 'bold');
+                doc.text('R$ ' + l.valor.toFixed(2).replace('.',','), 190, y + 2, { align: 'right' });
                 doc.setFont('helvetica', 'normal');
 
                 y += 12;
@@ -182,20 +257,36 @@ async function gerarPDFPedido(pedido) {
             y += 10;
         }
 
-        // ========== TOTAL (se não couber, quebra página) ==========
-        if (y + 30 > LIMITE_QUEBRA) {
+        // ========== ✅ RESUMO FINANCEIRO (se não couber, quebra página) ==========
+        if (y + 52 > LIMITE_QUEBRA) {
             novaPagina();
             y = 20;
         }
         y += 6;
-        doc.setDrawColor(0); doc.setLineWidth(0.8); doc.line(120, y, 195, y);
-        y += 10;
-        doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.setTextColor(0);
-        doc.text('TOTAL:', 140, y, { align: 'right' });
-        doc.setFontSize(16); doc.setTextColor(124, 92, 252);
-        doc.text('R$ ' + parseFloat(pedido.total).toFixed(2).replace('.',','), 185, y, { align: 'right' });
+        doc.setDrawColor(0); doc.setLineWidth(0.3); doc.line(110, y, 195, y);
+        y += 7;
+
+        doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(80);
+        doc.text('Total Vendido:', 150, y, { align: 'right' });
+        doc.setTextColor(0);
+        doc.text('R$ ' + totalOriginal.toFixed(2).replace('.',','), 190, y, { align: 'right' });
+        y += 6;
+
+        doc.setTextColor(80);
+        doc.text('Total Devolvido:', 150, y, { align: 'right' });
+        doc.setTextColor(180, 100, 20);
+        doc.text('- R$ ' + totalDevolvido.toFixed(2).replace('.',','), 190, y, { align: 'right' });
+        y += 4;
+
+        doc.setDrawColor(0); doc.setLineWidth(0.8); doc.line(110, y, 195, y);
         y += 8;
-        doc.setDrawColor(0); doc.setLineWidth(0.8); doc.line(120, y, 195, y);
+
+        doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.setTextColor(0);
+        doc.text('LÍQUIDO A RECEBER:', 150, y, { align: 'right' });
+        doc.setFontSize(15); doc.setTextColor(124, 92, 252);
+        doc.text('R$ ' + liquido.toFixed(2).replace('.',','), 190, y, { align: 'right' });
+        y += 5;
+        doc.setDrawColor(0); doc.setLineWidth(0.8); doc.line(110, y, 195, y);
 
         // Rodapé final (última página)
         y += 16;
@@ -249,4 +340,4 @@ if (typeof window.mostrarModalUpgradePDF !== 'function') {
     };
 }
 
-console.log('✅ PDF.js carregado (com quebra de página automática)');
+console.log('✅ PDF.js carregado (enviados / devolvidos / restantes + líquido a receber)');
