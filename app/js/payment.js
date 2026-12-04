@@ -434,54 +434,62 @@ async function pagarComMercadoPago(planoId, numDispositivos, valor, metodoPagame
 function mostrarQRCodePIX(dados, pagamentoId) {
     var html = '<div class="modal-handle"></div>';
     html += '<div class="modal-title">📱 Pagamento PIX</div>';
-    html += '<div class="modal-sub">Escaneie o QR Code ou copie o código</div>';
-    
-    html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px;text-align:center">';
-    
-    // ✅ CORREÇÃO: Adicionar prefixo data:image se não existir
+
+    var temQR = false;
     var imgSrc = dados.qr_code_base64 || '';
     if (imgSrc && imgSrc.indexOf('data:') !== 0) {
         imgSrc = 'data:image/png;base64,' + imgSrc;
     }
-    
-    if (imgSrc && imgSrc.length > 100) {
-        html += '<div style="background:#fff;padding:16px;border-radius:8px;margin-bottom:16px;display:inline-block">';
-        html += '<img src="' + imgSrc + '" alt="QR Code PIX" style="width:250px;height:250px">';
+    if (imgSrc && imgSrc.length > 100) temQR = true;
+
+    if (!temQR && !dados.qr_code) {
+        html += '<div class="modal-sub">Não foi possível gerar o código agora</div>';
+        html += '<div class="card" style="background:var(--bg3);padding:20px;text-align:center;margin-bottom:16px">';
+        html += '<div style="font-size:14px;color:var(--warning)">Feche esta tela e tente novamente.<br>Se persistir, fale com o suporte.</div>';
         html += '</div>';
-        html += '<div style="font-size:12px;color:var(--success);margin-bottom:16px">✅ QR Code gerado com sucesso!</div>';
-    } else {
-        html += '<div style="background:var(--bg2);padding:20px;border-radius:8px;margin-bottom:16px">';
-        html += '<div style="font-size:48px;margin-bottom:12px">📱</div>';
-        html += '<div style="font-size:14px;color:var(--text2);margin-bottom:12px">';
-        html += 'O QR Code será gerado no app do seu banco<br>';
-        html += 'ou você pode abrir no Mercado Pago';
-        html += '</div></div>';
+        html += '<button class="btn btn-outline" onclick="fecharModal()">Fechar</button>';
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-overlay').classList.add('show');
+        return;
     }
-    
-    if (dados.qr_code) {
-        html += '<div style="margin-bottom:16px">';
-        html += '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">Código PIX (Copia e Cola):</div>';
-        html += '<textarea id="pix-codigo" readonly style="width:100%;height:80px;padding:8px;border-radius:8px;border:1px solid var(--border);font-size:11px;resize:none;background:var(--bg2);font-family:monospace;color:#fff">' + dados.qr_code + '</textarea>';
+
+    html += '<div class="modal-sub">Use a Opção 1 ou a Opção 2 — as duas pagam o mesmo pedido</div>';
+
+    // ===== OPÇÃO 1: ESCANEAR =====
+    if (temQR) {
+        html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:12px;text-align:center">';
+        html += '<div style="font-weight:700;margin-bottom:10px">Opção 1 — Escanear o QR Code</div>';
+        html += '<div style="background:#fff;padding:14px;border-radius:8px;display:inline-block;margin-bottom:10px">';
+        html += '<img src="' + imgSrc + '" alt="QR Code PIX" style="width:220px;height:220px;display:block">';
         html += '</div>';
-        html += '<button class="btn btn-primary" onclick="copiarCodigoPIX()" style="width:100%;margin-bottom:8px">📋 Copiar Código PIX</button>';
+        html += '<div style="font-size:12px;color:var(--text2);line-height:1.5">No app do seu banco, entre na área <strong>PIX</strong> e escolha <strong>"Pagar com QR Code"</strong>. Aponte a câmera para o quadrado acima.</div>';
+        html += '</div>';
     }
-    
-    if (dados.ticket_url) {
-        html += '<a href="' + dados.ticket_url + '" target="_blank" class="btn btn-outline" style="width:100%;display:block;text-align:center;margin-bottom:8px;text-decoration:none;padding:12px"> Abrir QR Code no App do Banco</a>';
-    }
-    
+
+    // ===== OPÇÃO 2: COPIA E COLA =====
+    html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:12px">';
+    html += '<div style="font-weight:700;margin-bottom:10px;text-align:center">Opção 2 — PIX Copia e Cola</div>';
+    html += '<div style="margin-bottom:10px">';
+    html += '<textarea id="pix-codigo" readonly style="width:100%;height:80px;padding:8px;border-radius:8px;border:1px solid var(--border);font-size:11px;resize:none;background:var(--bg2);font-family:monospace;color:#fff">' + (dados.qr_code || '') + '</textarea>';
     html += '</div>';
+    html += '<button class="btn btn-primary" onclick="copiarCodigoPIX()" style="width:100%;margin-bottom:8px">📋 Copiar Código PIX</button>';
+    html += '<div style="font-size:12px;color:var(--text2);text-align:center;line-height:1.5">Depois de copiar, abra o app do banco → área <strong>PIX</strong> → <strong>"Pagar com Copia e Cola"</strong> e cole o código.</div>';
+    html += '</div>';
+
+    // ===== PASSO A PASSO =====
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
-    html += '<div style="font-weight:600;margin-bottom:12px">📋 Como pagar:</div>';
+    html += '<div style="font-weight:600;margin-bottom:12px">📋 Como pagar no seu banco:</div>';
     html += '<ol style="padding-left:20px;font-size:12px;color:var(--text2);margin:0">';
-    html += '<li style="margin-bottom:8px">Abra o app do seu banco</li>';
-    html += '<li style="margin-bottom:8px">Escolha pagar com PIX</li>';
-    html += '<li style="margin-bottom:8px">Escaneie o QR Code ou copie o código</li>';
-    html += '<li style="margin-bottom:8px">Confirme o pagamento</li>';
-        html += '<li>Aprovação é instantânea!</li>';
+    html += '<li style="margin-bottom:8px">Abra o aplicativo do seu banco (qualquer um)</li>';
+    html += '<li style="margin-bottom:8px">Entre na área <strong>PIX</strong></li>';
+    html += '<li style="margin-bottom:8px">Toque em <strong>Pagar</strong></li>';
+    html += '<li style="margin-bottom:8px">Escolha <strong>QR Code</strong> ou <strong>Copia e Cola</strong></li>';
+    html += '<li style="margin-bottom:8px">Confira o valor e confirme</li>';
+    html += '<li>A aprovação é instantânea — esta tela confirma sozinha</li>';
     html += '</ol></div>';
+
     html += '<button class="btn btn-outline" onclick="fecharModal()">Fechar</button>';
-    
+
     document.getElementById('modal-body').innerHTML = html;
     document.getElementById('modal-overlay').classList.add('show');
     iniciarPollingPIX(pagamentoId);
