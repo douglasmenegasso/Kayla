@@ -5,7 +5,6 @@ function mostrarTelaSelecao() {
     document.getElementById('app').style.display = 'none';
 }
 
-// ✅ CORREÇÃO: fecha o modal ANTES de voltar, senão a tela fica presa
 function voltarAoInicio() {
     fecharModal();
     mostrarTelaSelecao();
@@ -127,9 +126,7 @@ async function tentarLoginBiometria() {
 }
 window.tentarLoginBiometria = tentarLoginBiometria;
 
-// ✅ CORREÇÃO: Exportar para o escopo global
 async function configurarAcessoOffline(email) {
-    console.log('[AUTH] Configurando acesso offline para:', email);
     var bio = await biometriaDisponivel();
     var html = '<div class="modal-handle"></div>';
     html += '<div class="modal-title">🔐 Acesso Offline</div>';
@@ -147,7 +144,7 @@ async function configurarAcessoOffline(email) {
     document.getElementById('modal-overlay').classList.add('show');
     setTimeout(function() { var el = document.getElementById('pin-novo'); if (el) el.focus(); }, 100);
 }
-window.configurarAcessoOffline = configurarAcessoOffline; // ✅ EXPORTAÇÃO
+window.configurarAcessoOffline = configurarAcessoOffline;
 
 async function salvarPinOffline() {
     var p1 = (document.getElementById('pin-novo') || {}).value || '';
@@ -166,11 +163,18 @@ async function salvarPinOffline() {
         toast(bioOk ? '✅ PIN e biometria ativados!' : '✅ PIN offline ativado!', 'success');
     } catch(e) {
         toast('Não foi possível salvar o PIN neste navegador', 'error');
-        console.error('[AUTH] Erro ao salvar PIN:', e);
     }
 }
 window.salvarPinOffline = salvarPinOffline;
 
+function redefinirPinOffline() {
+    if (!isOnline || !currentUser) {
+        toast('Conecte-se à internet para redefinir o PIN', 'warning');
+        return;
+    }
+    configurarAcessoOffline(currentUser.email);
+}
+window.redefinirPinOffline = redefinirPinOffline;
 // ====================================================================
 
 function abrirLogin() {
@@ -180,7 +184,7 @@ function abrirLogin() {
     html += '<div class="modal-sub">' + (offlineComPin ? 'Modo offline: use seu PIN' : 'Digite suas credenciais') + '</div>';
     html += '<div class="form-group"><label class="form-label">E-mail</label><input class="form-input" id="email" type="email" placeholder="seu@email.com" onkeypress="if(event.key===\'Enter\'){event.preventDefault();fazerLogin();}"></div>';
     html += '<div class="form-group"><label class="form-label">' + (offlineComPin ? 'PIN offline' : 'Senha') + '</label><input class="form-input" id="senha" type="password" ' + (offlineComPin ? 'inputmode="numeric" maxlength="6" placeholder="Seu PIN de 4 a 6 números"' : 'placeholder="Mínimo 6 caracteres"') + ' onkeypress="if(event.key===\'Enter\'){event.preventDefault();fazerLogin();}"></div>';
-    html += '<div class="checkbox-group"><input type="checkbox" id="lembrar-me"><label for="lembrar-me" style="color:var(--text2);font-size:13px">Lembrar de mim</label></div>';
+    // ✅ Checkbox "Lembrar de mim" removido: agora a sessão é sempre mantida.
     if (offlineComPin && temBiometriaCadastrada()) {
         html += '<button class="btn btn-green" style="margin-bottom:10px" onclick="tentarLoginBiometria()">🔓 Desbloquear com digital / Face ID</button>';
     }
@@ -209,71 +213,85 @@ function abrirCadastro() {
     document.getElementById('modal-overlay').classList.add('show');
 }
 
+// ✅ CORREÇÃO: restaura a sessão SEMPRE ao abrir/reabrir o app.
+// Ordem: sessão viva do Supabase → usuário salvo no aparelho → tela de login.
 async function verificarSessao() {
     localStorage.removeItem('kayla_senha_hash');
 
-    var lembrarMe = localStorage.getItem('kayla_lembrar_me');
-    
-    if (lembrarMe === 'true') {
-        var emailSalvo = localStorage.getItem('kayla_email');
-        var userSalvo = localStorage.getItem('kayla_user');
-        
-        if (userSalvo) {
-            try {
-                currentUser = JSON.parse(userSalvo);
-            } catch(e) {
-                currentUser = { email: emailSalvo, id: 'local' };
-            }
-            
-            if (isOnline && supabaseClient) {
+    // 1) Sessão viva do Supabase (online)
+    if (isOnline && supabaseClient) {
+        try {
+            var sess = await supabaseClient.auth.getSession();
+            if (sess && sess.data && sess.data.session && sess.data.session.user) {
+                currentUser = sess.data.session.user;
+                try {
+                    localStorage.setItem('kayla_user', JSON.stringify(currentUser));
+                    localStorage.setItem('kayla_email', currentUser.email || '');
+                    localStorage.setItem('kayla_lembrar_me', 'true');
+                } catch(e) {}
                 try {
                     await carregarDados();
                     await verificarStatusPro();
-                    
-                    if (typeof verificarRetornoPagamento === 'function') {
-                        verificarRetornoPagamento();
-                    }
-                } catch(e) {
-                    console.warn('Falha ao sincronizar, usando dados locais');
-                }
-            } else {
-                carregarDadosLocais();
+                    if (typeof verificarRetornoPagamento === 'function') verificarRetornoPagamento();
+                } catch(e) { console.warn('Falha ao sincronizar, usando dados locais'); }
+                mostrarApp();
+                return;
             }
-            
-            mostrarApp();
-            return;
-        }
+        } catch(e) { console.warn('[AUTH] getSession falhou:', e); }
     }
-    
+
+    // 2) Usuário salvo no aparelho (funciona online e offline)
+    var userSalvo = localStorage.getItem('kayla_user');
+    if (userSalvo) {
+        try {
+            currentUser = JSON.parse(userSalvo);
+        } catch(e) {
+            currentUser = { email: localStorage.getItem('kayla_email'), id: 'local' };
+        }
+        if (isOnline && supabaseClient) {
+            try {
+                await carregarDados();
+                await verificarStatusPro();
+                if (typeof verificarRetornoPagamento === 'function') verificarRetornoPagamento();
+            } catch(e) {
+                console.warn('Falha ao sincronizar, usando dados locais');
+            }
+        } else {
+            carregarDadosLocais();
+        }
+        mostrarApp();
+        return;
+    }
+
     mostrarTelaSelecao();
 }
 
 async function fazerLogin() {
     var email = document.getElementById('email').value.trim();
     var senha = document.getElementById('senha').value;
-    var lembrarMe = document.getElementById('lembrar-me').checked;
-    
+    var lembrarMe = true; // ✅ sessão sempre persistida
+
     if (!email || !senha) { 
         toast('Preencha e-mail e ' + (isOnline ? 'senha' : 'PIN'), 'error');
         return;
     }
-    
+
     var btn = document.querySelector('.modal-content button[onclick="fazerLogin()"]');
     if (!btn) {
         btn = document.querySelector('button[onclick="fazerLogin()"]');
     }
     if (btn && btn.disabled) return;
-    
+
     var textoOriginal = btn ? btn.innerText : 'Entrar';
     if (btn) {
         btn.innerText = 'Entrando...';
         btn.disabled = true;
     }
-    
+
     console.log('[AUTH] Tentando login - Email:', email, 'Online:', isOnline);
-    
+
     var userOfflineSalvo = lerUsuarioOffline();
-    
+
     if (!isOnline && userOfflineSalvo && userOfflineSalvo.email === email) {
         console.log('[AUTH] Login OFFLINE detectado');
         try {
@@ -300,7 +318,7 @@ async function fazerLogin() {
             return;
         }
     }
-    
+
     if (supabaseClient && isOnline) {
         console.log('[AUTH] Login ONLINE via Supabase');
         try {
@@ -309,10 +327,10 @@ async function fazerLogin() {
                 password: senha 
             });
             console.log('[AUTH] Resultado Supabase:', result);
-            
+
             if (result.error) {
                 var errorMsg = result.error.message || 'Erro desconhecido';
-                
+
                 if (errorMsg.toLowerCase().includes('invalid login credentials') || 
                     errorMsg.toLowerCase().includes('bad request')) {
                     confirmar(
@@ -333,7 +351,7 @@ async function fazerLogin() {
                 if (btn) { btn.innerText = textoOriginal; btn.disabled = false; }
                 return;
             }
-            
+
             if (result.data && result.data.user) {
                 await loginSucesso(result.data.user, senha, lembrarMe);
             } else {
@@ -389,20 +407,18 @@ function abrirCadastroComEmail(emailPreenchido) {
 
 async function loginSucesso(user, senha, lembrarMe) {
     console.log('[AUTH] Login sucesso:', user.email);
-    
+
     currentUser = user;
-    
+
     try {
         localStorage.setItem('kayla_user', JSON.stringify(user));
         localStorage.setItem('kayla_email', user.email);
-        if (lembrarMe) {
-            localStorage.setItem('kayla_lembrar_me', 'true');
-        }
+        localStorage.setItem('kayla_lembrar_me', 'true'); // ✅ sempre
         console.log('[AUTH] Sessão salva no localStorage');
     } catch(e) {
         console.error('[AUTH] Erro ao salvar sessão:', e);
     }
-    
+
     if (isOnline && supabaseClient) {
         await carregarDados();
     } else {
@@ -410,7 +426,7 @@ async function loginSucesso(user, senha, lembrarMe) {
     }
 
     await verificarStatusPro();
-    
+
     if (isOnline && supabaseClient && typeof registrarDispositivoAtual === 'function') {
         try {
             await registrarDispositivoAtual();
@@ -419,43 +435,27 @@ async function loginSucesso(user, senha, lembrarMe) {
             console.warn('[AUTH] Erro ao registrar dispositivo:', e);
         }
     }
-    
+
     fecharModal();
     toast('Bem-vindo!', 'success');
     mostrarApp();
     atualizarBadgePlano();
-    
-    // ✅ CORREÇÃO: Oferece configurar o acesso offline com logs de debug
+
     var cfg = lerPinOffline();
-    console.log('[AUTH] Verificando se precisa configurar PIN offline:', {
-        isOnline: isOnline,
-        lembrarMe: lembrarMe,
-        cfg: cfg,
-        userEmail: user.email
-    });
-    
-    if (isOnline && lembrarMe) {
-        if (!cfg || cfg.email !== user.email) {
-            console.log('[AUTH] Chamando configurarAcessoOffline em 1200ms...');
-            setTimeout(function() { 
-                console.log('[AUTH] Executando configurarAcessoOffline agora');
-                if (typeof window.configurarAcessoOffline === 'function') {
-                    window.configurarAcessoOffline(user.email); 
-                } else {
-                    console.error('[AUTH] configurarAcessoOffline não está disponível no window');
-                }
-            }, 1200);
-        } else {
-            console.log('[AUTH] PIN já configurado para este e-mail');
-        }
+    if (isOnline && (!cfg || cfg.email !== user.email)) {
+        setTimeout(function() {
+            if (typeof window.configurarAcessoOffline === 'function') {
+                window.configurarAcessoOffline(user.email);
+            }
+        }, 1200);
     }
-    
+
     setTimeout(function() {
         if (typeof verificarRetornoPagamento === 'function') {
             verificarRetornoPagamento();
         }
     }, 1000);
-    
+
     console.log('[AUTH] Login completo!');
 }
 
@@ -541,22 +541,22 @@ async function sincronizarDados() {
 
 function recuperarSenha() {
     var email = document.getElementById('email').value.trim();
-    
+
     if (!email) {
         toast('Digite seu e-mail', 'warning');
         document.getElementById('email').focus();
         return;
     }
-    
+
     var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         toast('E-mail inválido', 'error');
         return;
     }
-    
+
     confirmar('Recuperar Senha', 'Será enviado um link de recuperação para:\n\n' + email + '\n\nDeseja continuar?', function(confirmed) {
         if (!confirmed) return;
-        
+
         (async function() {
             try {
                 if (supabaseClient) {
@@ -580,7 +580,7 @@ function recuperarSenha() {
     });
 }
 
-console.log('✅ Auth.js carregado (PIN offline + biometria + senha fora do navegador)');
+console.log('✅ Auth.js carregado (sessão persistente + PIN offline + biometria)');
 
 async function apagarDadosUsuario() {
     if (!currentUser) return;
