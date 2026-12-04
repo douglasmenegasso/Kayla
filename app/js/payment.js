@@ -1363,4 +1363,51 @@ function iniciarPollingPIX(pagamentoId) {
 }
 window.iniciarPollingPIX = iniciarPollingPIX;
 
+// ============ COPIAR CÓDIGO PIX ============
+// ✅ A função era chamada pelo botão mas não existia em nenhum arquivo.
+function copiarCodigoPIX() {
+    var campo = document.getElementById('pix-codigo');
+    if (!campo) { toast('Código PIX não encontrado', 'error'); return; }
+
+    var codigo = (campo.value || '').trim();
+    if (!codigo) { toast('Código PIX vazio', 'error'); return; }
+
+    function sucesso() {
+        toast('✅ Código PIX copiado! Cole no app do seu banco.', 'success');
+        var btn = document.querySelector('button[onclick="copiarCodigoPIX()"]');
+        if (btn) {
+            var original = btn.innerHTML;
+            btn.innerHTML = '✅ Copiado!';
+            setTimeout(function() { btn.innerHTML = original; }, 2500);
+        }
+    }
+
+    function fallback() {
+        try {
+            campo.removeAttribute('readonly');
+            campo.style.userSelect = 'text';
+            campo.style.webkitUserSelect = 'text';
+            campo.focus();
+            campo.setSelectionRange(0, codigo.length);
+            var ok = document.execCommand('copy');
+            campo.setAttribute('readonly', 'readonly');
+            if (ok) { sucesso(); return true; }
+        } catch(e) {}
+        return false;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(codigo).then(sucesso).catch(function() {
+            if (!fallback()) {
+                toast('Não consegui copiar. Toque em "Abrir QR Code no App do Banco".', 'warning');
+            }
+        });
+    } else {
+        if (!fallback()) {
+            toast('Não consegui copiar. Toque em "Abrir QR Code no App do Banco".', 'warning');
+        }
+    }
+}
+window.copiarCodigoPIX = copiarCodigoPIX;
+
 console.log('✅ Payments.js carregado');
