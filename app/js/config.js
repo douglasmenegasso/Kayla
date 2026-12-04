@@ -34,16 +34,15 @@ function inicializarSupabase() {
         supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         console.log('[Config] Supabase inicializado');
         
-        // Listener de autenticação em tempo real para sincronizar múltiplos dispositivos
+        // ✅ CORREÇÃO: o listener NÃO destrói mais a sessão local.
+        // Antes, qualquer SIGNED_OUT (inclusive falha de refresh ao reabrir o app
+        // depois do botão voltar do Android) apagava o localStorage inteiro e
+        // recarregava a página, forçando login completo de novo.
+        // Agora apenas registramos o evento; a restauração fica com verificarSessao().
         supabaseClient.auth.onAuthStateChange(function(event, session) {
             console.log('[AUTH] Evento:', event);
             if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
-                // Se o usuário foi deslogado ou deletado em outro lugar, limpa tudo e recarrega
-                if (typeof currentUser !== 'undefined' && currentUser) {
-                    console.warn('[AUTH] Sessão encerrada remotamente. Limpando dados...');
-                    localStorage.clear();
-                    window.location.reload();
-                }
+                console.warn('[AUTH] Sessão encerrada. Mantendo dados locais para reentrada rápida/offline.');
             }
         });
         
@@ -424,4 +423,3 @@ setInterval(function () { checarAlertaInatividade(); }, 30000); // pulso a cada 
 
 
 console.log('[Config] Kayla v' + appVersion + ' - Configurações carregadas');
-
