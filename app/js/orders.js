@@ -43,7 +43,6 @@ function renderizarPedidos() {
         return html;
     }
 
-    // Agrupa por cliente
     var grupos = {};
     pedidos.forEach(function(p){ var n = p.cliente_nome || 'Sem nome'; (grupos[n] = grupos[n] || []).push(p); });
     var nomes = Object.keys(grupos);
@@ -52,7 +51,6 @@ function renderizarPedidos() {
     html += '<div class="ped-busca-wrap"><input class="form-input" id="ped-busca-cliente" placeholder="🔍 Buscar cliente" oninput="filtrarPedidosCliente(this.value)"></div>';
     html += '</div>';
 
-    // Ordena clientes pelo pedido mais recente
     nomes.sort(function(a,b){
         var ma = Math.max.apply(null, grupos[a].map(function(p){ return new Date(p.created_at).getTime(); }));
         var mb = Math.max.apply(null, grupos[b].map(function(p){ return new Date(p.created_at).getTime(); }));
@@ -114,9 +112,7 @@ function renderizarPedidos() {
     return html;
 }
 
-// 🔥 NOVA FUNÇÃO: Editar Pedido
 function editarPedido(pedidoId) {
-    // 🚫 Bloqueio por dispositivo
     if (LIMITES.bloqueadoPorDispositivo) {
         toast('🔒 Ação bloqueada. Limite de dispositivos atingido. Libere um dispositivo nas Configurações.', 'error');
         return;
@@ -128,7 +124,6 @@ function editarPedido(pedidoId) {
         return;
     }
 
-    // Buscar itens do pedido
     var itens = [];
     if (isOnline && supabaseClient) {
         supabaseClient
@@ -182,7 +177,6 @@ function carregarPedidoParaEdicao(pedido, itens) {
 }
 
 async function finalizarPedidoStatus(pedidoId) {
-    // 🚫 Bloqueio por dispositivo
     if (LIMITES.bloqueadoPorDispositivo) {
         toast('🔒 Ação bloqueada. Limite de dispositivos atingido. Libere um dispositivo nas Configurações.', 'error');
         return;
@@ -212,7 +206,6 @@ async function finalizarPedidoStatus(pedidoId) {
 }
 
 async function devolverPedido(pedidoId) {
-    // 🚫 Bloqueio por dispositivo
     if (LIMITES.bloqueadoPorDispositivo) {
         toast('🔒 Ação bloqueada. Limite de dispositivos atingido. Libere um dispositivo nas Configurações.', 'error');
         return;
@@ -245,7 +238,6 @@ async function devolverPedido(pedidoId) {
     html += '</div>';
     html += '</div>';
 
-    // ✅ MUDANÇA 3: botão Fechar agora chama fecharDevolucao()
     html += '<button class="btn btn-outline" onclick="fecharDevolucao()">Fechar</button>';
     document.getElementById('modal-body').innerHTML = html;
     document.getElementById('modal-overlay').classList.add('show');
@@ -349,7 +341,6 @@ async function carregarItensParaDevolucao(pedidoId) {
 }
 
 async function removerItemPorCodigo(pedidoId) {
-    // 🚫 Bloqueio por dispositivo
     if (LIMITES.bloqueadoPorDispositivo) {
         toast('🔒 Ação bloqueada. Limite de dispositivos atingido. Libere um dispositivo nas Configurações.', 'error');
         return;
@@ -418,26 +409,22 @@ async function removerItemPorCodigo(pedidoId) {
             tipo: 'devolucao'
         });
 
-        var pedido = pedidos.find(function(p) { return p.id === pedidoId; });
-        if (pedido) {
-            var novosItens = Math.max(0, pedido.itens - item.qtd);
-            var novoTotal = Math.max(0, parseFloat(pedido.total) - parseFloat(item.total));
+        var novosItens = Math.max(0, pedido.itens - item.qtd);
+        var novoTotal = Math.max(0, parseFloat(pedido.total) - parseFloat(item.total));
 
-            await supabaseClient
-                .from('pedidos')
-                .update({
-                    itens: novosItens,
-                    total: novoTotal,
-                    historico_devolucoes: JSON.stringify(historicoDevolucoes),
-                    status: novosItens === 0 ? 'devolvido' : 'aberto'
-                })
-                .eq('id', pedidoId);
+        await supabaseClient
+            .from('pedidos')
+            .update({
+                itens: novosItens,
+                total: novoTotal,
+                historico_devolucoes: JSON.stringify(historicoDevolucoes),
+                status: novosItens === 0 ? 'devolvido' : 'aberto'
+            })
+            .eq('id', pedidoId);
 
-            await carregarDados();
-        }
+        await carregarDados();
 
         toast('✅ Item devolvido: ' + item.nome, 'success');
-        // ✅ MUDANÇA 2: se zerou, fecha e atualiza a aba; senão redesenha a lista
         if (novosItens <= 0) { fecharModal(); if (typeof mudarAba === 'function') mudarAba('orders'); }
         else { carregarItensParaDevolucao(pedidoId); }
     } catch(e) {
@@ -447,7 +434,6 @@ async function removerItemPorCodigo(pedidoId) {
 }
 
 async function removerItemIndividual(pedidoId, idx, itemId) {
-    // 🚫 Bloqueio por dispositivo
     if (LIMITES.bloqueadoPorDispositivo) {
         toast('🔒 Ação bloqueada. Limite de dispositivos atingido. Libere um dispositivo nas Configurações.', 'error');
         return;
@@ -515,29 +501,22 @@ async function removerItemIndividual(pedidoId, idx, itemId) {
                     tipo: 'devolucao'
                 });
 
-                console.log('📋 Histórico atualizado:', historicoDevolucoes);
-
                 var novosItensCount = Math.max(0, (parseInt(pedido.itens) || 0) - (parseInt(item.qtd) || 1));
                 var novoTotal = Math.max(0, parseFloat(pedido.total) - parseFloat(item.total));
 
-                var updateData = {
-                    itens: novosItensCount,
-                    total: novoTotal,
-                    historico_devolucoes: JSON.stringify(historicoDevolucoes),
-                    status: novosItensCount === 0 ? 'devolvido' : 'aberto'
-                };
-
-                console.log('📝 Atualizando pedido:', updateData);
-
                 await supabaseClient
                     .from('pedidos')
-                    .update(updateData)
+                    .update({
+                        itens: novosItensCount,
+                        total: novoTotal,
+                        historico_devolucoes: JSON.stringify(historicoDevolucoes),
+                        status: novosItensCount === 0 ? 'devolvido' : 'aberto'
+                    })
                     .eq('id', pedidoId);
 
                 await carregarDados();
 
                 toast('✅ Item devolvido e registrado!', 'success');
-                // ✅ MUDANÇA 1: se zerou, fecha e atualiza a aba; senão redesenha a lista
                 if (novosItensCount <= 0) { fecharModal(); if (typeof mudarAba === 'function') mudarAba('orders'); }
                 else { carregarItensParaDevolucao(pedidoId); }
 
@@ -550,7 +529,6 @@ async function removerItemIndividual(pedidoId, idx, itemId) {
 }
 
 async function alterarQuantidadeItem(pedidoId, itemId, delta) {
-    // 🚫 Bloqueio por dispositivo
     if (LIMITES.bloqueadoPorDispositivo) {
         toast('🔒 Ação bloqueada. Limite de dispositivos atingido. Libere um dispositivo nas Configurações.', 'error');
         return;
@@ -615,14 +593,15 @@ async function alterarQuantidadeItem(pedidoId, itemId, delta) {
                 tipo: 'devolucao_parcial'
             });
 
-            console.log('📋 Devolução parcial registrada:', qtdDevolvida + 'x ' + item.nome);
-
             var precoUnitario = parseFloat(item.preco) || 0;
             var novoTotalItem = novaQtd * precoUnitario;
 
             var totalAntigo = parseFloat(item.total) || 0;
             var diferencaTotal = novoTotalItem - totalAntigo;
             var novoTotalPedido = parseFloat(pedido.total) + diferencaTotal;
+
+            // ✅ CORREÇÃO: a redução parcial também decrementa o contador de unidades
+            var novasUnidades = Math.max(0, (parseInt(pedido.itens) || 0) - qtdDevolvida);
 
             await supabaseClient
                 .from('pedido_itens')
@@ -635,6 +614,7 @@ async function alterarQuantidadeItem(pedidoId, itemId, delta) {
             await supabaseClient
                 .from('pedidos')
                 .update({
+                    itens: novasUnidades,
                     total: novoTotalPedido,
                     historico_devolucoes: JSON.stringify(historicoDevolucoes)
                 })
@@ -684,6 +664,7 @@ async function alterarQuantidadeItem(pedidoId, itemId, delta) {
             await supabaseClient
                 .from('pedidos')
                 .update({
+                    itens: (parseInt(pedido.itens) || 0) + delta,
                     total: novoTotalPedido
                 })
                 .eq('id', pedidoId);
@@ -717,7 +698,6 @@ async function alterarQuantidadeItem(pedidoId, itemId, delta) {
 function renderizarHistorico() {
     var finalizados = pedidos.filter(function(p) { return p.status === 'finalizado'; });
 
-    // Contar itens devolvidos
     var totalItensDevolvidos = 0;
     pedidos.forEach(function(p) {
         if (p.historico_devolucoes) {
@@ -748,7 +728,6 @@ function renderizarHistorico() {
 
     html += '<div class="card" style="background:var(--bg3);padding:16px"><div style="display:flex;justify-content:space-between"><span>Faturamento:</span><strong style="color:var(--accent);font-size:18px">R$ ' + totalGeral.toFixed(2).replace('.',',') + '</strong></div></div>';
 
-    // Agrupar pedidos por cliente
     var pedidosPorCliente = {};
     pedidos.forEach(function(p) {
         if (!pedidosPorCliente[p.cliente_nome]) {
@@ -758,36 +737,36 @@ function renderizarHistorico() {
     });
 
     html += '<div class="card"><div class="card-title">👥 Clientes</div>';
-if (Object.keys(pedidosPorCliente).length === 0) {
-    html += '<div class="empty-state">Nenhum cliente</div>';
-} else {
-    html += '<div class="form-group" style="margin-bottom:12px"><input class="form-input" id="hist-busca-cliente" placeholder="🔍 Buscar cliente" oninput="filtrarHistoricoCliente(this.value)"></div>';
-    html += '<div class="item-list" id="lista-historico-clientes">';
-    var clientesOrdenados = Object.keys(pedidosPorCliente).sort();
-    clientesOrdenados.forEach(function(nomeCliente) {
-        var pedidosDoCliente = pedidosPorCliente[nomeCliente];
-        var totalItensCliente = 0;
-        var totalValorCliente = 0;
-        var totalDevolvidoCliente = 0;
-        pedidosDoCliente.forEach(function(p) {
-            totalItensCliente += parseInt(p.itens) || 0;
-            totalValorCliente += parseFloat(p.total) || 0;
-            if (p.historico_devolucoes) {
-                try {
-                    var historico = JSON.parse(p.historico_devolucoes);
-                    if (historico) {
-                        historico.forEach(function(dev) {
-                            if (dev.itens) {
-                                dev.itens.forEach(function(item) {
-                                    totalDevolvidoCliente += (item.qtd || 0);
-                                });
-                            }
-                        });
-                    }
-                } catch(e) {}
-            }
-        });
-        html += '<div class="item-card" onclick="verPedidosCliente(\'' + nomeCliente.replace(/'/g, "\\\'") + '\')" style="cursor:pointer" data-cliente-nome="' + nomeCliente.toLowerCase() + '">';
+    if (Object.keys(pedidosPorCliente).length === 0) {
+        html += '<div class="empty-state">Nenhum cliente</div>';
+    } else {
+        html += '<div class="form-group" style="margin-bottom:12px"><input class="form-input" id="hist-busca-cliente" placeholder="🔍 Buscar cliente" oninput="filtrarHistoricoCliente(this.value)"></div>';
+        html += '<div class="item-list" id="lista-historico-clientes">';
+        var clientesOrdenados = Object.keys(pedidosPorCliente).sort();
+        clientesOrdenados.forEach(function(nomeCliente) {
+            var pedidosDoCliente = pedidosPorCliente[nomeCliente];
+            var totalItensCliente = 0;
+            var totalValorCliente = 0;
+            var totalDevolvidoCliente = 0;
+            pedidosDoCliente.forEach(function(p) {
+                totalItensCliente += parseInt(p.itens) || 0;
+                totalValorCliente += parseFloat(p.total) || 0;
+                if (p.historico_devolucoes) {
+                    try {
+                        var historico = JSON.parse(p.historico_devolucoes);
+                        if (historico) {
+                            historico.forEach(function(dev) {
+                                if (dev.itens) {
+                                    dev.itens.forEach(function(item) {
+                                        totalDevolvidoCliente += (item.qtd || 0);
+                                    });
+                                }
+                            });
+                        }
+                    } catch(e) {}
+                }
+            });
+            html += '<div class="item-card" onclick="verPedidosCliente(\'' + nomeCliente.replace(/'/g, "\\\'") + '\')" style="cursor:pointer" data-cliente-nome="' + nomeCliente.toLowerCase() + '">';
             html += '<div class="item-info">';
             html += '<div class="item-name" style="font-size:16px;font-weight:700;color:var(--accent)">' + nomeCliente + '</div>';
             html += '<div class="item-detail">' + pedidosDoCliente.length + ' pedido(s) • ' + totalItensCliente + ' itens • ' + totalDevolvidoCliente + ' devolvidos</div>';
@@ -795,7 +774,6 @@ if (Object.keys(pedidosPorCliente).length === 0) {
             html += '<div style="font-weight:700;color:var(--accent);font-size:16px">R$ ' + totalValorCliente.toFixed(2).replace('.',',') + '</div>';
             html += '</div>';
         });
-
         html += '</div>';
     }
     html += '</div>';
@@ -836,37 +814,89 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     var pedido = pedidos.find(function(p) { return p.id === pedidoId; });
     if (!pedido) return;
 
-    // ===== Coleta de dados (sem montar HTML ainda) =====
-    var itensVendidos = [];
+    var itensAtuais = [];
     var historicoDevolucoes = [];
     if (isOnline && supabaseClient) {
         try {
             var result = await supabaseClient
                 .from('pedido_itens').select('*').eq('pedido_id', pedidoId)
                 .order('created_at', { ascending: true });
-            if (result.data) itensVendidos = result.data;
-            if (pedido.historico_devolucoes) historicoDevolucoes = JSON.parse(pedido.historico_devolucoes);
+            if (result.data) itensAtuais = result.data;
         } catch(e) { console.error('Erro ao buscar detalhes:', e); }
     }
-    if (itensVendidos.length === 0 && pedido.itens_json) {
-        try { var jsonV = JSON.parse(pedido.itens_json); if (jsonV && jsonV.length > 0) itensVendidos = jsonV; } catch(e) {}
+    if (pedido.historico_devolucoes) {
+        try { historicoDevolucoes = JSON.parse(pedido.historico_devolucoes) || []; } catch(e) { historicoDevolucoes = []; }
+    }
+    if (itensAtuais.length === 0 && pedido.itens_json) {
+        try { var jsonV = JSON.parse(pedido.itens_json); if (jsonV && jsonV.length > 0) itensAtuais = jsonV; } catch(e) {}
     }
 
+    // ✅ CORREÇÃO: histórico consolidado por código (chave única, sem soma tripla)
     var totalDevolvido = 0;
-    var itensDevolvidosMap = {};
+    var devPorChave = {};
     historicoDevolucoes.forEach(function(dev) {
-        if (dev.itens) {
-            dev.itens.forEach(function(itemDev) {
-                // ✅ CORREÇÃO: usar apenas o código como chave (evita soma tripla)
-                var codigoKey = 'cod_' + (itemDev.codigo || '');
-                if (!itensDevolvidosMap[codigoKey]) itensDevolvidosMap[codigoKey] = 0;
-                itensDevolvidosMap[codigoKey] += (itemDev.qtd || 0);
-                totalDevolvido += parseFloat(itemDev.total || 0);
-            });
-        }
+        if (!dev.itens) return;
+        dev.itens.forEach(function(itemDev) {
+            var cod = String(itemDev.codigo || '');
+            var chave = cod ? ('cod_' + cod) : ('nome_' + String(itemDev.nome || '').toLowerCase().trim());
+            if (!devPorChave[chave]) {
+                devPorChave[chave] = {
+                    qtd: 0,
+                    nome: itemDev.nome || 'Sem nome',
+                    codigo: cod,
+                    preco: parseFloat(itemDev.preco) || 0
+                };
+            }
+            devPorChave[chave].qtd += (parseInt(itemDev.qtd) || 0);
+            if (!devPorChave[chave].preco) devPorChave[chave].preco = parseFloat(itemDev.preco) || 0;
+            totalDevolvido += parseFloat(itemDev.total || 0);
+        });
     });
 
-    // ===== Monta a tela =====
+    // ✅ CORREÇÃO: lista completa = itens que ainda existem + itens devolvidos por inteiro
+    var linhas = [];
+    var chaveUsada = {};
+    itensAtuais.forEach(function(item) {
+        var cod = String(item.codigo || '');
+        var chave = cod ? ('cod_' + cod) : ('nome_' + String(item.nome || '').toLowerCase().trim());
+        var qtdAtual = parseInt(item.qtd) || 0;
+        var qtdDev = 0;
+        if (!chaveUsada[chave]) {
+            qtdDev = devPorChave[chave] ? devPorChave[chave].qtd : 0;
+            chaveUsada[chave] = true;
+        }
+        linhas.push({
+            nome: item.nome || 'Sem nome',
+            codigo: cod,
+            preco: parseFloat(item.preco) || 0,
+            vendido: qtdAtual + qtdDev,
+            devolvido: qtdDev,
+            restante: qtdAtual,
+            valorRestante: parseFloat(item.total) || ((parseFloat(item.preco) || 0) * qtdAtual),
+            integral: false
+        });
+    });
+    Object.keys(devPorChave).forEach(function(chave) {
+        if (chaveUsada[chave]) return;
+        var d = devPorChave[chave];
+        linhas.push({
+            nome: d.nome,
+            codigo: d.codigo,
+            preco: d.preco,
+            vendido: d.qtd,
+            devolvido: d.qtd,
+            restante: 0,
+            valorRestante: 0,
+            integral: true
+        });
+    });
+
+    var totalUnidadesEnviadas = 0;
+    linhas.forEach(function(l) { totalUnidadesEnviadas += l.vendido; });
+
+    var totalOriginal = parseFloat(pedido.total) + totalDevolvido;
+    var liquido = parseFloat(pedido.total);
+
     var html = '<style>'
         + '.detalhe-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-weight:700;font-size:13px;cursor:pointer;transition:transform .12s ease,background .18s ease,color .18s ease,box-shadow .18s ease,border-color .18s ease;}'
         + '.detalhe-tab:hover{transform:translateY(-1px);}'
@@ -884,27 +914,13 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     html += '<div class="modal-sub" style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px">' + pedido.cliente_nome + '</div>';
     html += '<div class="modal-sub">Pedido #' + pedidoId.toString().substr(0,8) + '</div>';
 
-    // ✅ CORREÇÃO: Calcular o total de itens originais (vendidos)
-    var totalItensOriginais = 0;
-    itensVendidos.forEach(function(item) {
-        var qtdAtual = parseInt(item.qtd) || 0;
-        var qtdDevolvida = itensDevolvidosMap['cod_' + (item.codigo || '')] || 0;
-        totalItensOriginais += (qtdAtual + qtdDevolvida);
-    });
-
-    // Cabeçalho
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">';
     html += '<div><div style="font-size:12px;color:var(--text2)">Data</div><div style="font-weight:600">' + new Date(pedido.created_at).toLocaleDateString('pt-BR') + '</div></div>';
-    html += '<div><div style="font-size:12px;color:var(--text2)">Status</div><div style="font-weight:600;color:' + (pedido.status === 'finalizado' ? 'var(--success)' : 'var(--error)') + '">' + pedido.status.toUpperCase() + '</div></div>';
-    html += '<div><div style="font-size:12px;color:var(--text2)">Itens</div><div style="font-weight:600">' + totalItensOriginais + ' unidades</div></div>';
-    html += '<div><div style="font-size:12px;color:var(--text2)">Status Atual</div><div style="font-weight:600">' + pedido.status.toUpperCase() + '</div></div>';
+    html += '<div><div style="font-size:12px;color:var(--text2)">Status</div><div style="font-weight:600;color:' + (pedido.status === 'finalizado' ? 'var(--success)' : (pedido.status === 'devolvido' ? 'var(--error)' : 'var(--warning)')) + '">' + pedido.status.toUpperCase() + '</div></div>';
+    html += '<div><div style="font-size:12px;color:var(--text2)">Unidades enviadas</div><div style="font-weight:600">' + totalUnidadesEnviadas + '</div></div>';
+    html += '<div><div style="font-size:12px;color:var(--text2)">Valor atual</div><div style="font-weight:700;color:var(--accent);font-size:18px">R$ ' + liquido.toFixed(2).replace('.',',') + '</div></div>';
     html += '</div></div>';
-
-    // ✅ CORREÇÃO: Resumo financeiro - o campo pedido.total já está líquido
-    // Então: total_original = pedido.total + totalDevolvido
-    var totalOriginal = parseFloat(pedido.total) + totalDevolvido;
-    var liquido = totalOriginal - totalDevolvido;  // = pedido.total
 
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Total Vendido</span><strong style="color:var(--success);font-size:16px">R$ ' + totalOriginal.toFixed(2).replace('.',',') + '</strong></div>';
@@ -912,43 +928,33 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     html += '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:2px solid var(--border)"><span style="font-weight:700">Líquido a Receber</span><strong style="color:var(--accent);font-size:20px">R$ ' + liquido.toFixed(2).replace('.',',') + '</strong></div>';
     html += '</div>';
 
-    // Barra de abas
     html += '<div style="display:flex;gap:8px;margin-bottom:12px">';
-    html += '<button id="detalhe-tab-vendidos" type="button" class="detalhe-tab ativo" onclick="alternarAbaDetalhes(\'vendidos\')">📦 Vendidos <span class="detalhe-tab-count">' + itensVendidos.length + '</span></button>';
+    html += '<button id="detalhe-tab-vendidos" type="button" class="detalhe-tab ativo" onclick="alternarAbaDetalhes(\'vendidos\')">📦 Vendidos <span class="detalhe-tab-count">' + linhas.length + '</span></button>';
     html += '<button id="detalhe-tab-historico" type="button" class="detalhe-tab" onclick="alternarAbaDetalhes(\'historico\')">↩️ Devoluções <span class="detalhe-tab-count">' + historicoDevolucoes.length + '</span></button>';
     html += '</div>';
 
-    // Painel VENDIDOS
     html += '<div id="detalhe-aba-vendidos" class="detalhe-aba-panel">';
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
-    if (itensVendidos.length === 0) {
+    if (linhas.length === 0) {
         html += '<p style="color:var(--text2);text-align:center;padding:20px">Nenhum item encontrado</p>';
     } else {
         html += '<div class="detalhe-scroll">';
-        itensVendidos.forEach(function(item) {
-            var qtdAtual = parseInt(item.qtd) || 0;
-            // ✅ CORREÇÃO: usar apenas o código para buscar devoluções (critério único)
-            var qtdDevolvida = itensDevolvidosMap['cod_' + (item.codigo || '')] || 0;
-            // A quantidade original era a atual + o que foi devolvido
-            var qtdOriginal = qtdAtual + qtdDevolvida;
-            var qtdRestante = qtdAtual;  // o que sobrou é a quantidade atual
-            var itemTotal = parseFloat(item.total) || (parseFloat(item.preco) * qtdOriginal) || 0;
-            html += '<div style="background:#1a1a24;padding:12px;margin-bottom:8px;border-radius:8px">';
-            html += '<div style="font-weight:600;font-size:14px;margin-bottom:4px">' + (item.nome || 'Sem nome') + '</div>';
-            html += '<div style="font-size:12px;color:#a0a0b0;margin-bottom:8px">Código: ' + (item.codigo || 'N/A') + '</div>';
+        linhas.forEach(function(l) {
+            html += '<div style="background:#1a1a24;padding:12px;margin-bottom:8px;border-radius:8px' + (l.integral ? ';border-left:3px solid var(--warning)' : '') + '">';
+            html += '<div style="font-weight:600;font-size:14px;margin-bottom:4px">' + l.nome + '</div>';
+            html += '<div style="font-size:12px;color:#a0a0b0;margin-bottom:8px">Código: ' + (l.codigo || 'N/A') + (l.integral ? ' • <span style="color:var(--warning)">devolvido integralmente</span>' : '') + '</div>';
             html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">';
-            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Vendido</div><div style="font-weight:700;color:var(--success);font-size:16px">' + qtdOriginal + 'x</div></div>';
-            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Devolvido</div><div style="font-weight:700;color:' + (qtdDevolvida > 0 ? 'var(--warning)' : 'var(--text2)') + ';font-size:16px">' + qtdDevolvida + 'x</div></div>';
-            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Restante</div><div style="font-weight:700;color:var(--accent);font-size:16px">' + qtdRestante + 'x</div></div>';
+            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Vendido</div><div style="font-weight:700;color:var(--success);font-size:16px">' + l.vendido + 'x</div></div>';
+            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Devolvido</div><div style="font-weight:700;color:' + (l.devolvido > 0 ? 'var(--warning)' : 'var(--text2)') + ';font-size:16px">' + l.devolvido + 'x</div></div>';
+            html += '<div style="background:#252530;padding:8px;border-radius:6px;text-align:center"><div style="font-size:11px;color:var(--text2)">Restante</div><div style="font-weight:700;color:var(--accent);font-size:16px">' + l.restante + 'x</div></div>';
             html += '</div>';
-            html += '<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:12px;color:var(--text2)">R$ ' + parseFloat(item.preco || 0).toFixed(2).replace('.',',') + ' un</div><div style="font-weight:700;color:var(--accent)">R$ ' + itemTotal.toFixed(2).replace('.',',') + '</div></div>';
+            html += '<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:12px;color:var(--text2)">R$ ' + l.preco.toFixed(2).replace('.',',') + ' un</div><div style="font-weight:700;color:var(--accent)">R$ ' + l.valorRestante.toFixed(2).replace('.',',') + '</div></div>';
             html += '</div>';
         });
         html += '</div>';
     }
     html += '</div></div>';
 
-    // Painel DEVOLUÇÕES
     html += '<div id="detalhe-aba-historico" class="detalhe-aba-panel" style="display:none">';
     html += '<div class="card" style="background:var(--bg3);padding:16px;margin-bottom:16px">';
     if (historicoDevolucoes.length === 0) {
@@ -970,7 +976,6 @@ async function verDetalhesPedidoHistorico(pedidoId) {
     }
     html += '</div></div>';
 
-    // Botões finais
     html += '<button class="btn btn-primary" onclick="gerarPDFPedidoPorId(\'' + pedidoId + '\')" style="margin-bottom:8px;width:100%">📄 Gerar PDF</button>';
     html += '<button class="btn btn-outline" onclick="fecharModal()" style="width:100%">Fechar</button>';
 
@@ -1000,7 +1005,6 @@ function verPedido(pedidoId) {
 }
 window.verPedido = verPedido;
 
-// ✅ MUDANÇA 4: Fechar devolução desliga a câmera e atualiza a aba Pedidos
 function fecharDevolucao() {
     try { if (typeof html5QrCodeDevolucao !== 'undefined' && html5QrCodeDevolucao) { html5QrCodeDevolucao.stop(); html5QrCodeDevolucao = null; } } catch(e){}
     fecharModal();
@@ -1028,4 +1032,4 @@ function filtrarHistoricoCliente(valor) {
 }
 window.filtrarHistoricoCliente = filtrarHistoricoCliente;
 
-console.log('✅ Orders.js carregado (Modo Somente Leitura Ativo)');
+console.log('✅ Orders.js carregado (histórico completo de devoluções)');
