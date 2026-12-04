@@ -1,390 +1,554 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kayla | Venda consignada sem complicação</title>
-  <meta name="description" content="Apresente sua operação de venda consignada, acompanhe clientes, produtos e pedidos e trabalhe mesmo sem internet com o Kayla.">
-  <meta name="theme-color" content="#7c5cfc">
-  <link rel="icon" type="image/png" href="app/assets/icons/icon-512-dark.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ink: #171725;
-      --muted: #64647a;
-      --cream: #fafaff;
-      --paper: #ffffff;
-      --line: #e7e5f1;
-      --pine: #7c5cfc;
-      --pine-2: #6948e8;
-      --berry: #a63d63;
-      --gold: #d7a647;
-      --mint: #f0ecff;
-      --rose: #fbeaf1;
-      --shadow: 0 24px 70px rgba(74, 54, 147, .16);
-      --radius: 24px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { background: linear-gradient(180deg, #faf9ff 0%, #f4f0ff 42%, #fbfaff 100%); color: var(--ink); font-family: 'DM Sans', sans-serif; line-height: 1.55; overflow-x: hidden; }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
-    .eyebrow { color: var(--berry); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-    .serif { font-family: 'Playfair Display', Georgia, serif; }
-    .btn { align-items: center; border-radius: 999px; display: inline-flex; font-size: 14px; font-weight: 700; gap: 9px; justify-content: center; padding: 14px 21px; transition: transform .2s, box-shadow .2s, background .2s; }
-    .btn:hover { box-shadow: 0 12px 24px rgba(74, 54, 147, .20); transform: translateY(-2px); }
-    .btn-primary { background: var(--pine); color: #fff; }
-    .btn-primary:hover { background: var(--pine-2); }
-    .btn-light { background: #fff; border: 1px solid rgba(255,255,255,.45); color: var(--pine); }
-    .btn-outline { border: 1px solid var(--line); color: var(--pine); }
-    .btn-outline:hover { border-color: var(--pine); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kayla | Venda consignada sem complicação</title>
+<meta name="description" content="Kayla: clientes, produtos, pedidos, devoluções e o valor líquido a receber da sua venda consignada. Scanner de código de barras, PDF com sua marca e funcionamento offline. Grátis para começar.">
+<meta name="theme-color" content="#7c5cfc">
+<link rel="icon" type="image/png" href="app/assets/icons/icon-512-dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#171725; --muted:#64647a; --paper:#fff; --line:#e7e5f1;
+  --pine:#7c5cfc; --pine-2:#6948e8; --berry:#a63d63; --gold:#d7a647;
+  --mint:#f0ecff; --rose:#fbeaf1; --shadow:0 24px 70px rgba(74,54,147,.16); --radius:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#faf9ff 0%,#f4f0ff 42%,#fbfaff 100%);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.container{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+.eyebrow{color:var(--berry);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.btn{align-items:center;border-radius:999px;display:inline-flex;font-size:14px;font-weight:700;gap:9px;justify-content:center;padding:14px 21px;transition:transform .2s,box-shadow .2s,background .2s;cursor:pointer;border:0;font-family:inherit}
+.btn:hover{box-shadow:0 12px 24px rgba(74,54,147,.20);transform:translateY(-2px)}
+.btn-primary{background:var(--pine);color:#fff}
+.btn-primary:hover{background:var(--pine-2)}
+.btn-outline{border:1px solid var(--line);color:var(--pine);background:#fff}
+.btn-outline:hover{border-color:var(--pine)}
+.btn-wa{background:#25d366;color:#062b16}
+.btn-gold{background:linear-gradient(135deg,#e8c16a,#d7a647);color:#3a2a08}
 
-    header { background: rgba(251,250,245,.9); border-bottom: 1px solid rgba(229,232,223,.9); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
-    .nav { align-items: center; display: flex; justify-content: space-between; min-height: 76px; }
-    .brand { align-items: center; display: inline-flex; gap: 10px; font-size: 21px; font-weight: 700; letter-spacing: -.04em; }
-    .brand img { border-radius: 11px; height: 38px; width: 38px; }
-    .nav-links { align-items: center; display: flex; gap: 28px; }
-    .nav-links a { color: var(--muted); font-size: 13px; font-weight: 600; }
-    .nav-links a:hover { color: var(--pine); }
-    .nav-links .btn-primary { color: #fff; }
-    .nav-app-btn { border-color: rgba(124,92,252,.32); color: var(--pine) !important; padding: 11px 16px; }
-    .nav-app-btn:hover { background: var(--mint); border-color: var(--pine); }
+header{background:rgba(251,250,255,.92);border-bottom:1px solid rgba(229,232,223,.9);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.nav{align-items:center;display:flex;justify-content:space-between;min-height:76px}
+.brand{align-items:center;display:inline-flex;gap:10px;font-size:21px;font-weight:700;letter-spacing:-.04em}
+.brand img{border-radius:11px;height:38px;width:38px}
+.nav-links{align-items:center;display:flex;gap:24px}
+.nav-links a{color:var(--muted);font-size:13px;font-weight:600}
+.nav-links a:hover{color:var(--pine)}
+.nav-links .btn-primary{color:#fff}
+.nav-app-btn{border-color:rgba(124,92,252,.32);color:var(--pine)!important;padding:11px 16px}
 
-    .holiday-strip { background: linear-gradient(90deg, #251b47, #3d266e 52%, #251b47); color: #f9f5ff; font-size: 12px; letter-spacing: .02em; padding: 9px 16px; text-align: center; position: relative; z-index: 25; }
-    .holiday-strip:before, .holiday-strip:after { color: #e8c16a; content: '✦'; font-size: 10px; margin: 0 12px; }
-    .holiday-strip strong { color: #fff; }
-    @keyframes lightBlink { 0%, 18%, 100% { opacity: .42; transform: scale(.78); } 8%, 14% { opacity: 1; transform: scale(1.18); } }
-    @keyframes lightGlow { 0%, 100% { filter: brightness(.95); } 50% { filter: brightness(1.45); } }
-    @keyframes gentleSway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
-    @keyframes snowFall { 0% { transform: translate3d(0,-18px,0) rotate(0deg); opacity: 0; } 12% { opacity: .72; } 50% { transform: translate3d(32px,48vh,0) rotate(150deg); } 100% { transform: translate3d(-18px,106vh,0) rotate(320deg); opacity: .08; } }
-    .christmas-decor { height: 104px; left: 0; overflow: hidden; pointer-events: none; position: fixed; right: 0; top: 0; z-index: 60; }
-    .christmas-decor:before { background: linear-gradient(180deg, rgba(26,18,58,.24), transparent); content: ''; height: 100%; left: 0; position: absolute; right: 0; top: 0; }
-    .christmas-decor:after { border-bottom: 2px solid rgba(124,92,252,.42); border-radius: 0 0 50% 50%; box-shadow: 0 5px 19px rgba(124,92,252,.26); content: ''; height: 50px; left: -3%; position: absolute; right: -3%; top: -35px; transform: rotate(-1deg); }
-    .lights { animation: gentleSway 6s ease-in-out infinite; display: flex; justify-content: space-around; left: 2%; position: absolute; right: 2%; top: 8px; z-index: 2; }
-    .lights span { animation: lightBlink 2.4s ease-in-out infinite, lightGlow 3.8s ease-in-out infinite; background: #d7a647; border-radius: 50%; box-shadow: 0 0 0 3px rgba(215,166,71,.14), 0 0 18px 5px rgba(215,166,71,.68); height: 8px; width: 8px; }
-    .lights span:nth-child(2n) { animation-delay: .32s, .6s; }
-    .lights span:nth-child(3n) { animation-delay: .68s, 1.05s; background: #a63d63; box-shadow: 0 0 0 3px rgba(166,61,99,.14), 0 0 18px 5px rgba(166,61,99,.7); }
-    .lights span:nth-child(4n) { animation-delay: 1s, 1.5s; background: #9b82fc; box-shadow: 0 0 0 3px rgba(124,92,252,.14), 0 0 19px 5px rgba(124,92,252,.72); }
-    .snow { color: rgba(124,92,252,.23); font-size: 16px; letter-spacing: 38px; overflow: hidden; position: absolute; white-space: nowrap; width: 100%; }
-    .snow.snow-1 { top: 82px; transform: rotate(-3deg); }
-    .snow.snow-2 { top: 245px; color: rgba(166,61,99,.14); font-size: 11px; letter-spacing: 62px; transform: rotate(5deg); }
-    .snowfall { color: rgba(255,255,255,.86); font-size: 13px; height: 100vh; left: 0; letter-spacing: 24px; overflow: hidden; position: absolute; text-shadow: 0 0 9px rgba(124,92,252,.65); top: 0; width: 100%; }
-    .snowfall span { animation: snowFall 9s linear infinite; display: inline-block; margin-left: 4vw; opacity: 0; }
-    .snowfall span:nth-child(2n) { animation-delay: -3s; animation-duration: 11s; font-size: 9px; }
-    .snowfall span:nth-child(3n) { animation-delay: -6s; animation-duration: 13s; font-size: 17px; }
-    .snowfall span:nth-child(4n) { animation-delay: -1.5s; color: #d7a647; font-size: 8px; }
-    @media (prefers-reduced-motion: reduce) { .lights, .lights span, .snowfall span { animation: none !important; } }
-    .ornament { border: 1px solid rgba(124,92,252,.26); border-radius: 50%; height: 22px; position: absolute; width: 22px; }
-    .ornament:before { border-left: 1px solid rgba(124,92,252,.28); content: ''; height: 32px; left: 9px; position: absolute; top: -33px; }
-    .ornament:after { background: #d7a647; border-radius: 50%; content: ''; height: 5px; left: 8px; position: absolute; top: -5px; width: 5px; }
-    .ornament.o1 { background: rgba(124,92,252,.14); right: 18%; top: 0; }
-    .ornament.o2 { background: rgba(166,61,99,.13); right: 27%; top: 1px; transform: scale(.7); }
-    .ornament.o3 { background: rgba(215,166,71,.18); left: 18%; top: 2px; transform: scale(.8); }
-    .floating-christmas { inset: 0; pointer-events: none; position: fixed; z-index: 55; }
-    .christmas-tree { bottom: 18px; filter: drop-shadow(0 10px 16px rgba(74,54,147,.2)); height: 164px; position: absolute; right: 22px; width: 130px; }
-    .tree-star { color: #e8c16a; font-size: 26px; left: 51px; position: absolute; text-shadow: 0 0 13px rgba(232,193,106,.75); top: -8px; z-index: 3; }
-    .tree-layer { background: linear-gradient(145deg, #9b82fc, #5030a3); clip-path: polygon(50% 0, 100% 100%, 0 100%); height: 92px; left: 16px; position: absolute; top: 20px; width: 98px; }
-    .tree-layer.two { height: 83px; left: 5px; top: 54px; width: 120px; }
-    .tree-layer.three { height: 76px; left: 0; top: 88px; width: 130px; }
-    .tree-trunk { background: linear-gradient(90deg, #7e4b43, #bd7552, #6b3c3b); bottom: 0; height: 42px; left: 54px; position: absolute; width: 23px; }
-    .tree-pot { background: linear-gradient(90deg, #a63d63, #73294b); border-radius: 5px 5px 13px 13px; bottom: -7px; height: 17px; left: 43px; position: absolute; width: 45px; }
-    .tree-ball { background: #e8c16a; border-radius: 50%; box-shadow: 0 0 9px rgba(232,193,106,.8); height: 9px; position: absolute; width: 9px; z-index: 2; }
-    .tree-ball.pink { background: #e888a5; box-shadow: 0 0 9px rgba(232,136,165,.8); }
-    .tree-ball.violet { background: #d6c7ff; box-shadow: 0 0 9px rgba(214,199,255,.85); }
-    .tree-ball.b1 { left: 43px; top: 67px; } .tree-ball.b2 { left: 82px; top: 78px; }
-    .tree-ball.b3 { left: 25px; top: 112px; } .tree-ball.b4 { left: 66px; top: 119px; }
-    .santa-hat { height: 84px; position: absolute; right: 106px; top: 118px; transform: rotate(17deg); width: 108px; }
-    .santa-hat .hat-body { background: linear-gradient(135deg, #b84363, #7b234b); border-radius: 80% 12% 0 0; clip-path: polygon(6% 86%, 90% 4%, 73% 90%); height: 72px; left: 8px; position: absolute; top: 0; width: 86px; }
-    .santa-hat .hat-brim { background: #fff; border-radius: 20px; bottom: 0; box-shadow: 0 3px 8px rgba(74,54,147,.18); height: 17px; left: 0; position: absolute; transform: rotate(-3deg); width: 100px; }
-    .santa-hat .hat-pom { background: #fff; border-radius: 50%; box-shadow: 0 0 13px rgba(255,255,255,.9); height: 19px; position: absolute; right: 3px; top: 0; width: 19px; }
-    .christmas-message { background: radial-gradient(circle at 15% 45%, rgba(155,130,252,.32), transparent 30%), linear-gradient(120deg, #291b52, #4b286f 55%, #9b456e); color: #fff; overflow: hidden; padding: 86px 0; position: relative; }
-    .christmas-message:before, .christmas-message:after { color: rgba(255,255,255,.18); content: '✦  ✧  ✦'; font-size: 30px; letter-spacing: 20px; position: absolute; }
-    .christmas-message:before { left: -12px; top: 22px; transform: rotate(-8deg); }
-    .christmas-message:after { bottom: 25px; right: -12px; transform: rotate(8deg); }
-    .message-card { margin: auto; max-width: 780px; position: relative; text-align: center; z-index: 1; }
-    .message-card .message-icon { align-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.34); border-radius: 50%; display: flex; font-size: 26px; height: 64px; justify-content: center; margin: 0 auto 18px; width: 64px; }
-    .message-card h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.08; margin-bottom: 15px; }
-    .message-card p { color: #f2eafa; font-size: 17px; margin: auto; max-width: 650px; }
-    .message-signature { color: #e8c16a; font-size: 13px; font-weight: 700; letter-spacing: .08em; margin-top: 21px; text-transform: uppercase; }
+.holiday-strip{background:linear-gradient(90deg,#251b47,#3d266e 52%,#251b47);color:#f9f5ff;font-size:12.5px;padding:10px 16px;text-align:center;position:relative;z-index:25}
+.holiday-strip strong{color:#e8c16a}
+.holiday-strip a{border-bottom:1px solid rgba(232,193,106,.6);color:#fff;font-weight:700}
 
-    .hero-decor { height: 130px; left: 0; pointer-events: none; position: absolute; right: 0; top: 0; z-index: 0; }
-    .garland-line { border-top: 2px solid rgba(124,92,252,.24); border-radius: 50%; display: block; height: 75px; left: -5%; position: absolute; right: -5%; top: -40px; transform: rotate(-1deg); }
-    .hero-bauble { border: 2px solid currentColor; border-radius: 50%; height: 35px; position: absolute; width: 35px; }
-    .hero-bauble:before { border-left: 2px solid currentColor; content: ''; height: 41px; left: 15px; position: absolute; top: -43px; }
-    .hero-bauble:after { background: #d7a647; border-radius: 3px; content: ''; height: 5px; left: 11px; position: absolute; top: -5px; width: 10px; }
-    .hero-bauble.b1 { color: #7c5cfc; left: 14%; top: 19px; transform: scale(.9); }
-    .hero-bauble.b2 { color: #a63d63; left: 24%; top: 2px; transform: scale(.62); }
-    .hero-bauble.b3 { color: #d7a647; right: 24%; top: 5px; transform: scale(.72); }
-    .hero-bauble.b4 { color: #7c5cfc; right: 13%; top: 26px; transform: scale(.88); }
-    .hero-star { color: #d7a647; font-size: 22px; position: absolute; }
-    .hero-star.s1 { left: 4%; top: 82px; transform: rotate(15deg); }
-    .hero-star.s2 { right: 5%; top: 105px; transform: rotate(-12deg); }
-    .hero-star.s3 { color: #a63d63; font-size: 14px; left: 46%; top: 60px; }
-    .holiday-strip strong { color: #fff; }
-    .hero { background: radial-gradient(ellipse at 77% 44%, rgba(124,92,252,.34) 0%, rgba(124,92,252,.12) 28%, transparent 54%), radial-gradient(ellipse at 6% 82%, rgba(166,61,99,.18) 0%, transparent 38%), linear-gradient(135deg, #f9f7ff 0%, #eee9ff 52%, #fff7fb 100%); border-bottom: 1px solid rgba(124,92,252,.16); overflow: hidden; padding: 92px 0 105px; position: relative; }
-    .hero:before, .hero:after { border: 1px solid rgba(124,92,252,.24); border-radius: 50%; content: ''; height: 430px; pointer-events: none; position: absolute; width: 430px; }
-    .hero:before { box-shadow: 0 0 90px rgba(124,92,252,.13), inset 0 0 80px rgba(124,92,252,.06); }
-    .hero:before { right: -190px; top: 8px; }
-    .hero:after { border-color: rgba(166,61,99,.16); bottom: -280px; left: -180px; }
-    .hero-grid { align-items: center; display: grid; gap: 70px; grid-template-columns: 1fr .85fr; position: relative; z-index: 1; }
-    .hero h1 { text-shadow: 0 3px 0 rgba(255,255,255,.62); font-size: clamp(44px, 6vw, 76px); letter-spacing: -.065em; line-height: 1.02; margin: 17px 0 22px; max-width: 700px; }
-    .hero h1 em { color: var(--berry); font-style: normal; }
-    .hero-copy { color: #4f4d67; font-size: 18px; max-width: 580px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 31px 0 26px; }
-    .hero-note { color: var(--muted); font-size: 12px; }
-    .hero-note span { color: var(--gold); font-size: 16px; margin-right: 7px; }
-    .hero-visual { min-height: 450px; position: relative; }
-    .hero-card { background: var(--paper); border: 1px solid rgba(124,92,252,.24); border-radius: 30px; box-shadow: 0 28px 70px rgba(74,54,147,.22), 0 0 0 10px rgba(124,92,252,.045); padding: 14px; position: absolute; right: 20px; transform: rotate(4deg); width: min(365px, 80vw); }
-    .hero-card img { border-radius: 21px; display: block; height: 435px; object-fit: cover; width: 100%; }
-    .hero-card .placeholder { align-items: center; background: linear-gradient(145deg, #f0ecff, #fcecf3); border-radius: 21px; color: var(--pine); display: flex; flex-direction: column; gap: 8px; height: 435px; justify-content: center; padding: 35px; text-align: center; }
-    .placeholder b { font-size: 17px; }
-    .placeholder small { color: var(--muted); font-size: 12px; }
-    .hero-badge { align-items: center; background: linear-gradient(145deg, #a63d63, #7c5cfc); border: 7px solid var(--cream); border-radius: 50%; color: #fff; display: flex; font-size: 12px; font-weight: 700; height: 96px; justify-content: center; line-height: 1.15; position: absolute; right: -4px; text-align: center; top: 28px; transform: rotate(12deg); width: 96px; z-index: 2; }
-    .hero-ribbon { bottom: 54px; left: 0; position: absolute; transform: rotate(-7deg); z-index: 2; }
-    .hero-ribbon span { background: var(--gold); border-radius: 7px; color: #fff; display: inline-block; font-size: 12px; font-weight: 700; padding: 9px 13px; }
+@keyframes lightBlink{0%,18%,100%{opacity:.42;transform:scale(.78)}8%,14%{opacity:1;transform:scale(1.18)}}
+@keyframes lightGlow{0%,100%{filter:brightness(.95)}50%{filter:brightness(1.45)}}
+@keyframes gentleSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+@keyframes snowFall{0%{transform:translate3d(0,-18px,0) rotate(0);opacity:0}12%{opacity:.72}50%{transform:translate3d(32px,48vh,0) rotate(150deg)}100%{transform:translate3d(-18px,106vh,0) rotate(320deg);opacity:.08}}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.christmas-decor{height:104px;left:0;overflow:hidden;pointer-events:none;position:fixed;right:0;top:0;z-index:60}
+.christmas-decor:before{background:linear-gradient(180deg,rgba(26,18,58,.22),transparent);content:'';height:100%;left:0;position:absolute;right:0;top:0}
+.christmas-decor:after{border-bottom:2px solid rgba(124,92,252,.42);border-radius:0 0 50% 50%;box-shadow:0 5px 19px rgba(124,92,252,.26);content:'';height:50px;left:-3%;position:absolute;right:-3%;top:-35px;transform:rotate(-1deg)}
+.lights{animation:gentleSway 6s ease-in-out infinite;display:flex;justify-content:space-around;left:2%;position:absolute;right:2%;top:8px;z-index:2}
+.lights span{animation:lightBlink 2.4s ease-in-out infinite,lightGlow 3.8s ease-in-out infinite;background:#d7a647;border-radius:50%;box-shadow:0 0 0 3px rgba(215,166,71,.14),0 0 18px 5px rgba(215,166,71,.68);height:8px;width:8px}
+.lights span:nth-child(2n){animation-delay:.32s,.6s}
+.lights span:nth-child(3n){animation-delay:.68s,1.05s;background:#a63d63;box-shadow:0 0 0 3px rgba(166,61,99,.14),0 0 18px 5px rgba(166,61,99,.7)}
+.lights span:nth-child(4n){animation-delay:1s,1.5s;background:#9b82fc;box-shadow:0 0 0 3px rgba(124,92,252,.14),0 0 19px 5px rgba(124,92,252,.72)}
+.snowfall{color:rgba(255,255,255,.86);font-size:13px;height:100vh;left:0;letter-spacing:24px;overflow:hidden;position:absolute;text-shadow:0 0 9px rgba(124,92,252,.65);top:0;width:100%}
+.snowfall span{animation:snowFall 9s linear infinite;display:inline-block;margin-left:4vw;opacity:0}
+.snowfall span:nth-child(2n){animation-delay:-3s;animation-duration:11s;font-size:9px}
+.snowfall span:nth-child(3n){animation-delay:-6s;animation-duration:13s;font-size:17px}
+.snowfall span:nth-child(4n){animation-delay:-1.5s;color:#d7a647;font-size:8px}
+.ornament{border:1px solid rgba(124,92,252,.26);border-radius:50%;height:22px;position:absolute;width:22px}
+.ornament:before{border-left:1px solid rgba(124,92,252,.28);content:'';height:32px;left:9px;position:absolute;top:-33px}
+.ornament:after{background:#d7a647;border-radius:50%;content:'';height:5px;left:8px;position:absolute;top:-5px;width:5px}
+.ornament.o1{background:rgba(124,92,252,.14);right:18%;top:0}
+.ornament.o2{background:rgba(166,61,99,.13);right:27%;top:1px;transform:scale(.7)}
+.ornament.o3{background:rgba(215,166,71,.18);left:18%;top:2px;transform:scale(.8)}
 
-    .trust { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); padding: 20px 0; }
-    .trust-row { align-items: center; display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
-    .trust-row span { color: var(--muted); font-size: 13px; }
-    .trust-row b { color: var(--pine); font-size: 14px; }
-    section { padding: 105px 0; }
-    .section-head { margin: 0 auto 48px; max-width: 650px; text-align: center; }
-    .section-head h2 { font-size: clamp(33px, 4vw, 50px); letter-spacing: -.055em; line-height: 1.08; margin: 12px 0 15px; }
-    .section-head p { color: var(--muted); font-size: 16px; }
+.floating-christmas{inset:0;pointer-events:none;position:fixed;z-index:55}
+.christmas-tree{bottom:18px;filter:drop-shadow(0 10px 16px rgba(74,54,147,.2));height:164px;position:absolute;right:22px;width:130px}
+.tree-star{animation:twinkle 2.6s ease-in-out infinite;color:#e8c16a;font-size:26px;left:51px;position:absolute;text-shadow:0 0 13px rgba(232,193,106,.75);top:-8px;z-index:3}
+.tree-layer{background:linear-gradient(145deg,#9b82fc,#5030a3);clip-path:polygon(50% 0,100% 100%,0 100%);height:92px;left:16px;position:absolute;top:20px;width:98px}
+.tree-layer.two{height:83px;left:5px;top:54px;width:120px}
+.tree-layer.three{height:76px;left:0;top:88px;width:130px}
+.tree-trunk{background:linear-gradient(90deg,#7e4b43,#bd7552,#6b3c3b);bottom:0;height:42px;left:54px;position:absolute;width:23px}
+.tree-pot{background:linear-gradient(90deg,#a63d63,#73294b);border-radius:5px 5px 13px 13px;bottom:-7px;height:17px;left:43px;position:absolute;width:45px}
+.tree-ball{background:#e8c16a;border-radius:50%;box-shadow:0 0 9px rgba(232,193,106,.8);height:9px;position:absolute;width:9px;z-index:2}
+.tree-ball.pink{background:#e888a5;box-shadow:0 0 9px rgba(232,136,165,.8)}
+.tree-ball.violet{background:#d6c7ff;box-shadow:0 0 9px rgba(214,199,255,.85)}
+.tree-ball.b1{left:43px;top:67px}.tree-ball.b2{left:82px;top:78px}
+.tree-ball.b3{left:25px;top:112px}.tree-ball.b4{left:66px;top:119px}
+.gift{border-radius:4px;position:absolute;box-shadow:0 6px 14px rgba(74,54,147,.18)}
+.gift:before{background:rgba(255,255,255,.85);content:'';height:100%;left:45%;position:absolute;top:0;width:5px}
+.gift:after{background:rgba(255,255,255,.85);content:'';height:5px;left:0;position:absolute;top:42%;width:100%}
+.gift.g1{background:linear-gradient(135deg,#a63d63,#7b234b);bottom:6px;height:26px;right:150px;width:30px;transform:rotate(-5deg)}
+.gift.g2{background:linear-gradient(135deg,#d7a647,#b9862c);bottom:4px;height:20px;right:126px;width:24px;transform:rotate(6deg)}
+.santa-hat{height:84px;position:absolute;right:106px;top:118px;transform:rotate(17deg);width:108px}
+.santa-hat .hat-body{background:linear-gradient(135deg,#b84363,#7b234b);border-radius:80% 12% 0 0;clip-path:polygon(6% 86%,90% 4%,73% 90%);height:72px;left:8px;position:absolute;top:0;width:86px}
+.santa-hat .hat-brim{background:#fff;border-radius:20px;bottom:0;box-shadow:0 3px 8px rgba(74,54,147,.18);height:17px;left:0;position:absolute;transform:rotate(-3deg);width:100px}
+.santa-hat .hat-pom{background:#fff;border-radius:50%;box-shadow:0 0 13px rgba(255,255,255,.9);height:19px;position:absolute;right:3px;top:0;width:19px}
 
-    .features { background: radial-gradient(circle at 50% 0%, rgba(124,92,252,.08), transparent 38%), var(--paper); }
-    .feature-grid { display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr); }
-    .feature { background: linear-gradient(150deg, #fff, #fcfbff); border: 1px solid var(--line); border-radius: var(--radius); min-height: 192px; padding: 25px; transition: transform .2s, box-shadow .2s; }
-    .feature:hover { border-color: rgba(124,92,252,.34); box-shadow: var(--shadow); transform: translateY(-7px); }
-    .feature-icon { align-items: center; background: var(--mint); border-radius: 13px; color: var(--pine); display: flex; font-size: 21px; height: 45px; justify-content: center; margin-bottom: 20px; width: 45px; }
-    .feature:nth-child(3n) .feature-icon { background: var(--rose); color: var(--berry); }
-    .feature h3 { font-size: 16px; margin-bottom: 8px; }
-    .feature p { color: var(--muted); font-size: 13px; }
+.hero{background:radial-gradient(ellipse at 77% 44%,rgba(124,92,252,.30) 0%,rgba(124,92,252,.10) 28%,transparent 54%),radial-gradient(ellipse at 6% 82%,rgba(166,61,99,.16) 0%,transparent 38%),linear-gradient(135deg,#f9f7ff 0%,#eee9ff 52%,#fff7fb 100%);border-bottom:1px solid rgba(124,92,252,.16);overflow:hidden;padding:86px 0 100px;position:relative}
+.hero-decor{height:130px;left:0;pointer-events:none;position:absolute;right:0;top:0;z-index:0}
+.garland-line{border-top:2px solid rgba(124,92,252,.24);border-radius:50%;display:block;height:75px;left:-5%;position:absolute;right:-5%;top:-40px;transform:rotate(-1deg)}
+.hero-bauble{border:2px solid currentColor;border-radius:50%;height:35px;position:absolute;width:35px}
+.hero-bauble:before{border-left:2px solid currentColor;content:'';height:41px;left:15px;position:absolute;top:-43px}
+.hero-bauble:after{background:#d7a647;border-radius:3px;content:'';height:5px;left:11px;position:absolute;top:-5px;width:10px}
+.hero-bauble.b1{color:#7c5cfc;left:14%;top:19px;transform:scale(.9)}
+.hero-bauble.b2{color:#a63d63;left:24%;top:2px;transform:scale(.62)}
+.hero-bauble.b3{color:#d7a647;right:24%;top:5px;transform:scale(.72)}
+.hero-bauble.b4{color:#7c5cfc;right:13%;top:26px;transform:scale(.88)}
+.hero-star{color:#d7a647;font-size:22px;position:absolute;animation:twinkle 3.4s ease-in-out infinite}
+.hero-star.s1{left:4%;top:82px}.hero-star.s2{right:5%;top:105px;animation-delay:1.2s}
+.hero-star.s3{color:#a63d63;font-size:14px;left:46%;top:60px;animation-delay:.6s}
+.hero-grid{align-items:center;display:grid;gap:64px;grid-template-columns:1fr .82fr;position:relative;z-index:1}
+.hero h1{font-size:clamp(42px,5.6vw,72px);letter-spacing:-.065em;line-height:1.03;margin:16px 0 20px;max-width:700px;text-shadow:0 3px 0 rgba(255,255,255,.62)}
+.hero h1 em{color:var(--berry);font-style:normal}
+.hero-copy{color:#4f4d67;font-size:18px;max-width:580px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px}
+.hero-note{color:var(--muted);font-size:12.5px}
+.hero-note span{color:var(--gold);font-size:16px;margin-right:7px}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hero-pills i{background:#fff;border:1px solid var(--line);border-radius:999px;color:var(--pine);font-size:12px;font-style:normal;font-weight:700;padding:7px 13px}
+.hero-visual{min-height:470px;position:relative}
+.hero-card{background:var(--paper);border:1px solid rgba(124,92,252,.24);border-radius:30px;box-shadow:0 28px 70px rgba(74,54,147,.22),0 0 0 10px rgba(124,92,252,.045);padding:12px;position:absolute;right:16px;transform:rotate(3deg);width:min(300px,74vw)}
+.hero-card img{border-radius:22px;display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top}
+.hero-card .ph{align-items:center;background:linear-gradient(145deg,#f0ecff,#fcecf3);border-radius:22px;color:var(--pine);display:none;flex-direction:column;gap:6px;height:440px;justify-content:center;padding:30px;text-align:center}
+.hero-card .ph b{font-size:16px}
+.hero-card .ph small{color:var(--muted);font-size:12px}
+.hero-badge{align-items:center;background:linear-gradient(145deg,#a63d63,#7c5cfc);border:7px solid #fafaff;border-radius:50%;color:#fff;display:flex;font-size:12px;font-weight:700;height:96px;justify-content:center;line-height:1.15;position:absolute;right:-6px;text-align:center;top:22px;transform:rotate(12deg);width:96px;z-index:2}
+.hero-ribbon{bottom:40px;left:0;position:absolute;transform:rotate(-7deg);z-index:2}
+.hero-ribbon span{background:var(--gold);border-radius:7px;color:#fff;display:inline-block;font-size:12px;font-weight:700;padding:9px 13px}
+.hero-mini{background:rgba(255,255,255,.96);border:1px solid rgba(124,92,252,.18);border-radius:15px;box-shadow:0 12px 28px rgba(74,54,147,.14);display:flex;flex-direction:column;padding:11px 14px;position:absolute;z-index:3}
+.hero-mini strong{color:var(--pine-2);font-size:14px}
+.hero-mini small{color:var(--muted);font-size:10px;margin-top:2px}
+.mini-one{left:-6px;top:96px;transform:rotate(-6deg)}
+.mini-two{bottom:96px;right:-14px;transform:rotate(5deg)}
 
-    .screens { background: radial-gradient(circle at 12% 20%, rgba(124,92,252,.16), transparent 28%), radial-gradient(circle at 90% 80%, rgba(166,61,99,.11), transparent 32%), linear-gradient(135deg, #eeeaff, #fff7fb); overflow: hidden; }
-    .screen-grid { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
-    .screen-card { background: var(--paper); border: 1px solid var(--line); border-radius: 21px; box-shadow: 0 15px 35px rgba(74,54,147,.10); overflow: hidden; }
-    .screen-frame { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #e9e3ff, #fbe8f0); position: relative; overflow: hidden; position: relative; }
-    .screen-frame img { display: block; height: 100%; object-fit: cover; width: 100%; }
-    .screen-frame.is-placeholder:before { color: var(--pine); content: 'Adicione sua imagem aqui'; font-size: 14px; font-weight: 700; left: 50%; position: absolute; text-align: center; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
-    .screen-frame.is-placeholder:after { color: var(--muted); content: 'assets/screenshots/feature-01.png'; font-size: 11px; left: 50%; position: absolute; text-align: center; top: calc(50% + 25px); transform: translateX(-50%); white-space: nowrap; }
-    .screen-card figcaption { padding: 17px 19px 19px; }
-    .screen-card figcaption b { display: block; font-size: 15px; margin-bottom: 4px; }
-    .screen-card figcaption span { color: var(--muted); font-size: 12px; }
-    .screen-card:nth-child(2) .screen-frame.is-placeholder:after { content: 'assets/screenshots/feature-02.png'; }
-    .screen-card:nth-child(3) .screen-frame.is-placeholder:after { content: 'assets/screenshots/feature-03.png'; }
-    .screen-note { color: var(--muted); font-size: 12px; margin-top: 23px; text-align: center; }
+.trust{border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding:20px 0;background:#fff}
+.trust-row{align-items:center;display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.trust-row span{color:var(--muted);font-size:13px}
+.trust-row b{color:var(--pine);font-size:14px}
 
-    .offline { background: var(--paper); }
-    .offline-grid { align-items: center; display: grid; gap: 72px; grid-template-columns: .85fr 1fr; }
-    .offline h2 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -.06em; line-height: 1.06; margin: 12px 0 18px; }
-    .offline-copy { color: var(--muted); font-size: 16px; }
-    .steps { display: grid; gap: 24px; }
-    .step { align-items: flex-start; display: flex; gap: 15px; }
-    .step-number { align-items: center; background: var(--pine); border-radius: 50%; color: #fff; display: flex; flex: 0 0 32px; font-size: 13px; font-weight: 700; height: 32px; justify-content: center; }
-    .step h3 { font-size: 15px; margin-bottom: 3px; }
-    .step p { color: var(--muted); font-size: 13px; }
+section{padding:100px 0}
+.section-head{margin:0 auto 46px;max-width:680px;text-align:center}
+.section-head h2{font-size:clamp(32px,4vw,48px);letter-spacing:-.055em;line-height:1.08;margin:12px 0 14px}
+.section-head p{color:var(--muted);font-size:16px}
 
-    .lead { background: radial-gradient(circle at 12% 20%, rgba(155,130,252,.27), transparent 28%), linear-gradient(135deg, #20183e, #33205a 56%, #1c1830);  color: #fff; overflow: hidden; position: relative; }
-    .lead:after { border: 1px solid rgba(255,255,255,.14); border-radius: 50%; content: ''; height: 510px; position: absolute; right: -230px; top: -210px; width: 510px; }
-    .lead-grid { align-items: center; display: grid; gap: 60px; grid-template-columns: 1fr .9fr; position: relative; z-index: 1; }
-    .lead h2 { font-size: clamp(36px, 4vw, 55px); letter-spacing: -.06em; line-height: 1.03; margin: 12px 0 18px; }
-    .lead p { color: #c4d6cc; font-size: 16px; max-width: 480px; }
-    .lead-form { background: rgba(255,255,255,.98); box-shadow: 0 20px 55px rgba(8,5,23,.22);  border-radius: 21px; color: var(--ink); padding: 27px; }
-    .lead-form h3 { font-size: 19px; margin-bottom: 6px; }
-    .lead-form p { color: var(--muted); font-size: 13px; margin-bottom: 17px; }
-    .field { display: block; margin-bottom: 11px; }
-    .field span { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
-    .field input { border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; padding: 12px; width: 100%; }
-    .field input:focus { border-color: var(--pine); outline: 2px solid rgba(35,87,71,.13); }
-    .lead-form .btn { border: 0; cursor: pointer; margin-top: 4px; width: 100%; }
-    .form-status { color: #5e43c2; display: none; font-size: 12px; margin-top: 11px; }
-    .form-status.show { display: block; }
+.christmas-message{background:radial-gradient(circle at 15% 45%,rgba(155,130,252,.32),transparent 30%),linear-gradient(120deg,#291b52,#4b286f 55%,#9b456e);color:#fff;overflow:hidden;padding:84px 0;position:relative}
+.christmas-message:before,.christmas-message:after{color:rgba(255,255,255,.18);content:'✦  ✧  ✦';font-size:30px;letter-spacing:20px;position:absolute}
+.christmas-message:before{left:-12px;top:22px;transform:rotate(-8deg)}
+.christmas-message:after{bottom:25px;right:-12px;transform:rotate(8deg)}
+.message-card{margin:auto;max-width:800px;position:relative;text-align:center;z-index:1}
+.message-icon{align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);border-radius:50%;display:flex;font-size:26px;height:64px;justify-content:center;margin:0 auto 18px;width:64px}
+.message-card h2{font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;line-height:1.08;margin-bottom:14px}
+.message-card p{color:#f2eafa;font-size:17px;margin:auto;max-width:660px}
+.message-signature{color:#e8c16a;font-size:13px;font-weight:700;letter-spacing:.08em;margin-top:20px;text-transform:uppercase}
+.gift-offer{background:rgba(255,255,255,.10);border:1px dashed rgba(232,193,106,.65);border-radius:18px;margin:30px auto 0;max-width:620px;padding:22px}
+.gift-offer b{color:#e8c16a;display:block;font-size:15px;margin-bottom:6px}
+.gift-offer p{font-size:14px;margin-bottom:16px}
 
-    footer { background: #171525; color: #bbb6d1; padding: 35px 0; }
-    .footer-row { align-items: center; display: flex; gap: 20px; justify-content: space-between; }
-    footer .brand { color: #fff; }
-    footer .brand img { height: 32px; width: 32px; }
-    footer p, footer a { font-size: 12px; }
-    .footer-links { display: flex; gap: 20px; }
-    footer a:hover { color: #fff; }
+.features{background:radial-gradient(circle at 50% 0%,rgba(124,92,252,.08),transparent 38%),var(--paper)}
+.feature-grid{display:grid;gap:18px;grid-template-columns:repeat(4,1fr)}
+.feature{background:linear-gradient(150deg,#fff,#fcfbff);border:1px solid var(--line);border-radius:var(--radius);min-height:192px;padding:25px;transition:transform .2s,box-shadow .2s}
+.feature:hover{border-color:rgba(124,92,252,.34);box-shadow:var(--shadow);transform:translateY(-7px)}
+.feature-icon{align-items:center;background:var(--mint);border-radius:13px;display:flex;font-size:21px;height:45px;justify-content:center;margin-bottom:18px;width:45px}
+.feature:nth-child(3n) .feature-icon{background:var(--rose)}
+.feature h3{font-size:16px;margin-bottom:8px}
+.feature p{color:var(--muted);font-size:13px}
 
-    .hero-mini-card { background: rgba(255,255,255,.95); border: 1px solid rgba(124,92,252,.18); border-radius: 15px; box-shadow: 0 12px 28px rgba(74,54,147,.14); display: flex; flex-direction: column; padding: 12px 15px; position: absolute; z-index: 3; }
-    .hero-mini-card strong { color: var(--pine-2); font-size: 15px; }
-    .hero-mini-card small { color: var(--muted); font-size: 10px; margin-top: 2px; }
-    .mini-one { left: 0; top: 105px; transform: rotate(-6deg); }
-    .mini-two { bottom: 85px; right: -12px; transform: rotate(5deg); }
-    .lead .eyebrow { color: #e5c27d; }
+.screens{background:radial-gradient(circle at 12% 20%,rgba(124,92,252,.16),transparent 28%),radial-gradient(circle at 90% 80%,rgba(166,61,99,.11),transparent 32%),linear-gradient(135deg,#eeeaff,#fff7fb);overflow:hidden}
+.screen-grid{display:grid;gap:22px;grid-template-columns:repeat(4,1fr)}
+.screen-card{background:var(--paper);border:1px solid var(--line);border-radius:21px;box-shadow:0 15px 35px rgba(74,54,147,.10);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.screen-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.screen-frame{aspect-ratio:9/16;background:linear-gradient(160deg,#efeaff,#fbe8f0);overflow:hidden;position:relative}
+.screen-frame img{display:block;height:100%;object-fit:cover;object-position:top;width:100%}
+.screen-frame .ph{align-items:center;color:var(--pine);display:none;flex-direction:column;font-size:13px;font-weight:700;gap:6px;height:100%;justify-content:center;padding:20px;text-align:center}
+.screen-card figcaption{padding:16px 18px 18px}
+.screen-card figcaption b{display:block;font-size:15px;margin-bottom:4px}
+.screen-card figcaption span{color:var(--muted);font-size:12px}
+.screen-highlight{border:2px solid var(--pine)}
+.screen-highlight figcaption b{color:var(--pine-2)}
 
-    @media (max-width: 900px) {
-      .hero-grid, .offline-grid, .lead-grid { gap: 45px; grid-template-columns: 1fr; }
-      .hero { padding-top: 60px; }
-      .hero-visual { margin: 0 auto; min-height: 470px; width: min(500px, 100%); }
-      .feature-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 620px) {
-      .container { width: min(100% - 28px, 1160px); }
-      .nav-links a:not(.btn) { display: none; }
-      .christmas-tree { bottom: 10px; right: 4px; transform: scale(.72); transform-origin: bottom right; }
-      .santa-hat { right: 65px; top: 105px; transform: rotate(17deg) scale(.75); transform-origin: top right; }
-      .nav-links .btn { font-size: 12px; padding: 10px 12px; }
-      .nav-links { gap: 7px; }
-      .nav-app-btn span { display: none; }
-      .nav-links { gap: 0; }
-      .hero h1 { font-size: 45px; }
-      .hero-card { right: 14px; width: 78%; }
-      .hero-badge { right: -2px; }
-      .hero-ribbon { left: -2px; }
-      section { padding: 75px 0; }
-      .feature-grid, .screen-grid { grid-template-columns: 1fr; }
-      .screen-frame { aspect-ratio: 16 / 10; }
-      .footer-row { align-items: flex-start; flex-direction: column; }
-      .footer-links { flex-wrap: wrap; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition: none !important; } }
-  </style>
+.offline{background:var(--paper)}
+.offline-grid{align-items:center;display:grid;gap:64px;grid-template-columns:.9fr 1fr}
+.offline h2{font-size:clamp(32px,4vw,50px);letter-spacing:-.06em;line-height:1.06;margin:12px 0 16px}
+.offline-copy{color:var(--muted);font-size:16px}
+.steps{display:grid;gap:22px}
+.step{align-items:flex-start;display:flex;gap:15px}
+.step-number{align-items:center;background:var(--pine);border-radius:50%;color:#fff;display:flex;flex:0 0 32px;font-size:13px;font-weight:700;height:32px;justify-content:center}
+.step h3{font-size:15px;margin-bottom:3px}
+.step p{color:var(--muted);font-size:13px}
+
+.pricing{background:linear-gradient(180deg,#fbfaff,#f3efff)}
+.price-grid{display:grid;gap:20px;grid-template-columns:repeat(3,1fr);align-items:stretch}
+.price-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;padding:28px;position:relative}
+.price-card.destaque{border:2px solid var(--pine);box-shadow:var(--shadow)}
+.price-tag{background:var(--pine);border-radius:999px;color:#fff;font-size:11px;font-weight:700;padding:5px 12px;position:absolute;right:20px;top:-12px}
+.price-card h3{font-size:18px;margin-bottom:6px}
+.price-value{color:var(--pine);font-size:34px;font-weight:700;letter-spacing:-.04em;margin:10px 0 2px}
+.price-value small{color:var(--muted);font-size:13px;font-weight:500}
+.price-card ul{list-style:none;margin:16px 0 22px;display:grid;gap:9px}
+.price-card li{color:var(--muted);font-size:13.5px;padding-left:22px;position:relative}
+.price-card li:before{color:var(--pine);content:'✓';font-weight:700;left:0;position:absolute}
+.price-card .btn{margin-top:auto;width:100%}
+.price-note{color:var(--muted);font-size:12.5px;margin-top:22px;text-align:center}
+
+.lead{background:radial-gradient(circle at 12% 20%,rgba(155,130,252,.27),transparent 28%),linear-gradient(135deg,#20183e,#33205a 56%,#1c1830);color:#fff;overflow:hidden;position:relative}
+.lead:after{border:1px solid rgba(255,255,255,.14);border-radius:50%;content:'';height:510px;position:absolute;right:-230px;top:-210px;width:510px}
+.lead-grid{align-items:center;display:grid;gap:56px;grid-template-columns:1fr .9fr;position:relative;z-index:1}
+.lead h2{font-size:clamp(34px,4vw,52px);letter-spacing:-.06em;line-height:1.03;margin:12px 0 16px}
+.lead p{color:#d8d2ee;font-size:16px;max-width:480px}
+.lead .eyebrow{color:#e5c27d}
+.lead-form{background:rgba(255,255,255,.98);border-radius:21px;box-shadow:0 20px 55px rgba(8,5,23,.22);color:var(--ink);padding:27px}
+.lead-form h3{font-size:19px;margin-bottom:6px}
+.lead-form>p{color:var(--muted);font-size:13px;margin-bottom:17px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:11px;font-weight:700;margin-bottom:5px}
+.field input{border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;padding:12px;width:100%}
+.field input:focus{border-color:var(--pine);outline:2px solid rgba(124,92,252,.16)}
+.consent{align-items:flex-start;color:var(--muted);display:flex;font-size:11.5px;gap:8px;line-height:1.45;margin:4px 0 14px}
+.consent input{margin-top:2px}
+.consent a{color:var(--pine);text-decoration:underline}
+.lead-form .btn{width:100%}
+.form-status{border-radius:10px;display:none;font-size:13px;margin-top:12px;padding:12px}
+.form-status.show{display:block}
+.form-status.ok{background:#e8f8ee;color:#1c6b3a}
+.form-status.err{background:#fdecef;color:#8f2540}
+.form-status a{font-weight:700;text-decoration:underline}
+.lead-or{color:var(--muted);font-size:12px;margin:14px 0 10px;text-align:center}
+
+footer{background:#171525;color:#bbb6d1;padding:34px 0}
+.footer-row{align-items:center;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer .brand{color:#fff}
+footer .brand img{height:32px;width:32px}
+footer p,footer a{font-size:12px}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+footer a:hover{color:#fff}
+
+@media (max-width:980px){
+  .hero-grid,.offline-grid,.lead-grid{gap:44px;grid-template-columns:1fr}
+  .hero-visual{margin:0 auto;min-height:500px;width:min(420px,100%)}
+  .feature-grid{grid-template-columns:repeat(2,1fr)}
+  .screen-grid{grid-template-columns:repeat(2,1fr)}
+  .price-grid{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .container{width:min(100% - 28px,1160px)}
+  .nav-links a:not(.btn){display:none}
+  .nav-links{gap:8px}
+  .nav-links .btn{font-size:12px;padding:10px 12px}
+  .christmas-tree{bottom:10px;right:4px;transform:scale(.68);transform-origin:bottom right}
+  .gift.g1{right:104px}.gift.g2{right:86px}
+  .santa-hat{right:60px;top:104px;transform:rotate(17deg) scale(.7);transform-origin:top right}
+  .hero{padding-top:56px}
+  .hero h1{font-size:40px}
+  .hero-card{right:8px;width:72%}
+  .hero-badge{right:-4px;height:84px;width:84px;font-size:11px}
+  section{padding:70px 0}
+  .feature-grid,.screen-grid{grid-template-columns:1fr}
+  .screen-frame{aspect-ratio:9/14}
+  .footer-row{align-items:flex-start;flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="christmas-decor" aria-hidden="true"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="snowfall"><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span></div><div class="snow snow-1">✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><div class="snow snow-2">· ✦ · ✧ · ✦ · ✧ · ✦ · ✧</div><i class="ornament o1"></i><i class="ornament o2"></i><i class="ornament o3"></i></div>
-  <div class="holiday-strip">Um fim de ano mais leve para quem vende todos os dias · <strong>Conheça o Kayla</strong></div>
-  <div class="floating-christmas" aria-hidden="true">
-    <div class="christmas-tree"><span class="tree-star">✦</span><span class="tree-layer"></span><span class="tree-layer two"></span><span class="tree-layer three"></span><span class="tree-trunk"></span><span class="tree-pot"></span><i class="tree-ball b1"></i><i class="tree-ball pink b2"></i><i class="tree-ball violet b3"></i><i class="tree-ball pink b4"></i></div>
-    <div class="santa-hat"><span class="hat-body"></span><span class="hat-brim"></span><span class="hat-pom"></span></div>
+
+<div class="christmas-decor" aria-hidden="true">
+  <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="snowfall"><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>·</span></div>
+  <i class="ornament o1"></i><i class="ornament o2"></i><i class="ornament o3"></i>
+</div>
+
+<div class="holiday-strip">🎄 Natal do Kayla · <strong>20 vagas de lançamento</strong> · teste grátis, sem cartão · <a href="app/index.html">começar agora</a></div>
+
+<div class="floating-christmas" aria-hidden="true">
+  <div class="christmas-tree">
+    <span class="tree-star">✦</span>
+    <span class="tree-layer"></span><span class="tree-layer two"></span><span class="tree-layer three"></span>
+    <span class="tree-trunk"></span><span class="tree-pot"></span>
+    <i class="tree-ball b1"></i><i class="tree-ball pink b2"></i><i class="tree-ball violet b3"></i><i class="tree-ball pink b4"></i>
   </div>
+  <i class="gift g1"></i><i class="gift g2"></i>
+  <div class="santa-hat"><span class="hat-body"></span><span class="hat-brim"></span><span class="hat-pom"></span></div>
+</div>
 
-  <header>
-    <nav class="container nav" aria-label="Navegação principal">
-      <a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a>
-      <div class="nav-links">
-        <a href="#funcionalidades">Funcionalidades</a>
-        <a href="#telas">Telas</a>
-        <a class="btn btn-outline nav-app-btn" href="app/index.html">Acessar App <span>↗</span></a><a class="btn btn-primary" href="#quero-conhecer">Quero conhecer</a>
-      </div>
-    </nav>
-  </header>
+<header>
+  <nav class="container nav" aria-label="Navegação principal">
+    <a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a>
+    <div class="nav-links">
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#telas">Telas</a>
+      <a href="#planos">Planos</a>
+      <a class="btn btn-outline nav-app-btn" href="app/index.html">Entrar</a>
+      <a class="btn btn-primary" href="app/index.html">Testar grátis</a>
+    </div>
+  </nav>
+</header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="hero-decor" aria-hidden="true"><span class="garland-line"></span><i class="hero-bauble b1"></i><i class="hero-bauble b2"></i><i class="hero-bauble b3"></i><i class="hero-bauble b4"></i><span class="hero-star s1">✦</span><span class="hero-star s2">✦</span><span class="hero-star s3">✧</span></div>
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">Gestão consignada, do seu jeito</span>
-          <h1>Venda melhor. <em>Organize tudo.</em></h1>
-          <p class="hero-copy">O Kayla reúne clientes, produtos, pedidos e resultados em uma experiência simples para quem precisa vender no campo, na loja ou de onde estiver.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#quero-conhecer">Quero saber mais <span>→</span></a>
-            <a class="btn btn-outline" href="app/index.html">Acessar versão web</a>
-          </div>
-          <p class="hero-note"><span>✦</span> Disponível para navegador e preparado para acompanhar você no celular.</p>
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-decor" aria-hidden="true">
+      <span class="garland-line"></span>
+      <i class="hero-bauble b1"></i><i class="hero-bauble b2"></i><i class="hero-bauble b3"></i><i class="hero-bauble b4"></i>
+      <span class="hero-star s1">✦</span><span class="hero-star s2">✦</span><span class="hero-star s3">✧</span>
+    </div>
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Venda consignada, do seu jeito</span>
+        <h1>Venda melhor. <em>Saiba quanto vai receber.</em></h1>
+        <p class="hero-copy">Consignação tem ida e volta. O Kayla registra o que saiu, o que foi devolvido e mostra o <strong>líquido a receber</strong> de cada pedido — sem conta de cabeça, sem caderno, sem planilha.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="app/index.html">Testar grátis agora <span>→</span></a>
+          <a class="btn btn-wa" href="https://wa.me/5541996427444?text=Ol%C3%A1!%20Quero%20testar%20o%20Kayla" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
         </div>
-        <div class="hero-visual" aria-label="Prévia da interface do Kayla">
-          <!-- IMAGEM PRINCIPAL: substitua o caminho abaixo pela tela que deseja destacar no hero. -->
-          <div class="hero-card">
-            <img src="assets/screenshots/hero-dashboard.png" alt="Tela principal do dashboard Kayla" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-            <div class="placeholder" style="display:none"><b>Prévia do Kayla</b><small>Adicione a tela principal em<br>assets/screenshots/hero-dashboard.png</small></div>
-          </div>
-          <div class="hero-badge">feito para<br>vender mais</div>
-          <div class="hero-ribbon"><span>✦ Online + offline</span></div>
-          <div class="hero-mini-card mini-one"><strong>R$ 15.420</strong><small>Faturamento do mês</small></div>
-          <div class="hero-mini-card mini-two"><strong>✓ 92%</strong><small>Pedidos entregues</small></div>
+        <p class="hero-note"><span>✦</span> Grátis para começar, sem cartão de crédito. Funciona no navegador e instala no celular.</p>
+        <div class="hero-pills"><i>📷 Scanner de código</i><i>↩️ Controle de devoluções</i><i>📄 PDF com sua logo</i><i>📶 Funciona offline</i></div>
+      </div>
+      <div class="hero-visual" aria-label="Prévia do aplicativo Kayla">
+        <div class="hero-card">
+          <img src="assets/telas/pedido-detalhes.jpg" alt="Detalhes do pedido no Kayla mostrando o líquido a receber" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="ph"><b>Kayla no celular</b><small>Vendido, devolvido<br>e o que sobra para você</small></div>
+        </div>
+        <div class="hero-badge">grátis<br>para<br>começar</div>
+        <div class="hero-ribbon"><span>✦ Líquido a receber</span></div>
+        <div class="hero-mini mini-one"><strong>📷 Scan &amp; venda</strong><small>pedido em poucos toques</small></div>
+        <div class="hero-mini mini-two"><strong>↩️ Devolução</strong><small>descontada na hora</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trust"><div class="container trust-row"><span>Uma operação mais clara para</span><b>Clientes</b><b>Produtos</b><b>Pedidos</b><b>Devoluções</b><b>Faturamento</b></div></div>
+
+  <section class="christmas-message" aria-label="Mensagem de Natal">
+    <div class="container message-card">
+      <div class="message-icon">🎄</div>
+      <span class="eyebrow" style="color:#e8c16a">Natal do Kayla</span>
+      <h2>Que seu Natal seja de mesa cheia<br>e pedidos entregues.</h2>
+      <p>Você que vende o ano inteiro, carrega caixa, anota em papel e corre atrás de cliente: este é o nosso agradecimento. Que dezembro traga descanso de verdade, e que janeiro comece com a operação organizada — a parte chata a gente cuida.</p>
+      <div class="gift-offer">
+        <b>🎁 Presente de lançamento: 20 vagas</b>
+        <p>Estamos abrindo as 20 primeiras contas acompanhadas de perto: eu mesmo ajudo você a cadastrar seus produtos e fazer o primeiro pedido. Teste grátis, sem cartão.</p>
+        <a class="btn btn-gold" href="app/index.html">Quero uma das 20 vagas →</a>
+      </div>
+      <div class="message-signature">Com carinho, Douglas · criador do Kayla</div>
+    </div>
+  </section>
+
+  <section class="features" id="funcionalidades">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">Tudo em um só lugar</span><h2>Menos planilha. Mais tempo vendendo.</h2><p>Cada recurso nasceu de uma dor real de quem trabalha com consignação.</p></div>
+      <div class="feature-grid">
+        <article class="feature"><div class="feature-icon">📷</div><h3>Venda com scanner</h3><p>Leia o código de barras pela câmera e monte o pedido em poucos toques.</p></article>
+        <article class="feature"><div class="feature-icon">👥</div><h3>Clientes organizados</h3><p>Nome, telefone, endereço e o histórico de cada cliente sempre à mão.</p></article>
+        <article class="feature"><div class="feature-icon">🏷️</div><h3>Produtos com preço</h3><p>Código, nome e valor cadastrados uma vez — e prontos para vender.</p></article>
+        <article class="feature"><div class="feature-icon">↩️</div><h3>Devolução registrada</h3><p>Escaneie o que voltou e o pedido é recalculado na hora, item por item.</p></article>
+        <article class="feature"><div class="feature-icon">💰</div><h3>Líquido a receber</h3><p>Total vendido menos devoluções: o valor que realmente fica com você.</p></article>
+        <article class="feature"><div class="feature-icon">📄</div><h3>PDF profissional</h3><p>Pedido em PDF com a logo e os dados da sua empresa.</p></article>
+        <article class="feature"><div class="feature-icon">📶</div><h3>Funciona offline</h3><p>Sem sinal? Continue vendendo. Ao reconectar, tudo sincroniza.</p></article>
+        <article class="feature"><div class="feature-icon">🔐</div><h3>Acesso protegido</h3><p>Entre sem internet usando PIN ou a digital / Face ID do aparelho.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="screens" id="telas">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">O app de verdade</span><h2>Sem maquete: estas são as telas reais.</h2><p>Simples de entender no primeiro dia — e rápido de usar no centésimo.</p></div>
+      <div class="screen-grid">
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/login.jpg" alt="Tela de acesso do Kayla" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">📱<br>Acesso do Kayla</div></div>
+          <figcaption><b>Entrar em segundos</b><span>Crie a conta e comece na hora, direto do navegador.</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/clientes.jpg" alt="Lista de clientes do Kayla" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">👥<br>Lista de clientes</div></div>
+          <figcaption><b>Clientes à mão</b><span>Busque por nome ou telefone e venda em um toque.</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/cliente-editar.jpg" alt="Cadastro de cliente no Kayla" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">✏️<br>Cadastro de cliente</div></div>
+          <figcaption><b>Cadastro completo</b><span>Nome, telefone e endereço para entregar e cobrar certo.</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/produtos.jpg" alt="Lista de produtos com código e preço" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">🏷️<br>Produtos</div></div>
+          <figcaption><b>Produtos com preço</b><span>Código e valor definidos uma vez, prontos para o scanner.</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/devolucao.jpg" alt="Tela de devolução com scanner de código de barras" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">↩️<br>Devolução</div></div>
+          <figcaption><b>Devolução com scanner</b><span>Escaneie o que voltou e ajuste a quantidade item a item.</span></figcaption>
+        </figure>
+        <figure class="screen-card screen-highlight">
+          <div class="screen-frame"><img src="assets/telas/pedido-detalhes.jpg" alt="Detalhes do pedido com total vendido, devolvido e líquido a receber" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">💰<br>Líquido a receber</div></div>
+          <figcaption><b>Quanto sobra para você</b><span>Vendido, devolvido e o líquido — a conta da consignação pronta.</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/historico.jpg" alt="Resumo de vendas, devoluções e faturamento" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">📊<br>Resumo</div></div>
+          <figcaption><b>Resumo do negócio</b><span>Vendas, itens devolvidos e faturamento por cliente.</span></figcaption>
+        </figure>
+        <figure class="screen-card">
+          <div class="screen-frame"><img src="assets/telas/configuracoes.jpg" alt="Configurações com backup e segurança do aparelho" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph">🔐<br>Configurações</div></div>
+          <figcaption><b>Backup e segurança</b><span>Exporte seus dados e proteja o acesso com PIN e biometria.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="offline">
+    <div class="container offline-grid">
+      <div>
+        <span class="eyebrow">Feito para a vida real</span>
+        <h2>Sem internet? O trabalho continua.</h2>
+        <p class="offline-copy">Galpão sem sinal, interior, cliente no fundo do sítio. Depois do primeiro acesso, o Kayla segue funcionando — e você entra com PIN ou biometria, sem depender de senha na hora.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="step-number">1</span><div><h3>Acesse uma vez conectado</h3><p>Seus dados carregam e ficam disponíveis no aparelho.</p></div></div>
+        <div class="step"><span class="step-number">2</span><div><h3>Trabalhe sem sinal</h3><p>Cadastre clientes, produtos e pedidos normalmente.</p></div></div>
+        <div class="step"><span class="step-number">3</span><div><h3>Reconectou, sincronizou</h3><p>O Kayla atualiza tudo sozinho quando a internet volta.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="planos">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">Planos</span><h2>Comece grátis. Cresça quando fizer sentido.</h2><p>Sem fidelidade e sem surpresa: você escolhe o ritmo.</p></div>
+      <div class="price-grid">
+        <div class="price-card">
+          <h3>Grátis</h3>
+          <div class="price-value">R$ 0<small>/para começar</small></div>
+          <ul>
+            <li>Até 3 clientes</li>
+            <li>Produtos e vendas com limite</li>
+            <li>Scanner e pedidos</li>
+            <li>Devoluções e líquido a receber</li>
+            <li>Funciona offline</li>
+          </ul>
+          <a class="btn btn-outline" href="app/index.html">Criar conta grátis</a>
+        </div>
+        <div class="price-card destaque">
+          <span class="price-tag">mais escolhido</span>
+          <h3>PRO mensal</h3>
+          <div class="price-value">R$ 19,90<small>/mês</small></div>
+          <ul>
+            <li>Clientes e produtos ilimitados</li>
+            <li>Vendas ilimitadas</li>
+            <li>PDF com a sua marca</li>
+            <li>Exportar e importar backup</li>
+            <li>1 dispositivo incluso</li>
+          </ul>
+          <a class="btn btn-primary" href="app/index.html">Assinar PRO</a>
+        </div>
+        <div class="price-card">
+          <h3>PRO anual</h3>
+          <div class="price-value">R$ 199,90<small>/ano</small></div>
+          <ul>
+            <li>Tudo do PRO mensal</li>
+            <li>Equivale a 2 meses grátis</li>
+            <li>1 dispositivo incluso</li>
+            <li>Suporte prioritário</li>
+          </ul>
+          <a class="btn btn-outline" href="app/index.html">Assinar anual</a>
         </div>
       </div>
-    </section>
+      <p class="price-note">Dispositivo extra: R$ 5,00/mês · até 5 dispositivos por conta · pagamento por PIX ou cartão via Mercado Pago.</p>
+    </div>
+  </section>
 
-    <div class="trust"><div class="container trust-row"><span>Uma operação mais clara para</span><b>Clientes</b><b>Produtos</b><b>Pedidos</b><b>Relatórios</b><b>Sincronização</b></div></div>
-
-    <section class="christmas-message" aria-label="Mensagem de Natal">
-      <div class="container message-card">
-        <div class="message-icon">🎄</div>
-        <span class="eyebrow" style="color:#e8c16a">Mensagem do Kayla</span>
-        <h2>Boas festas, clientes e amigos!</h2>
-        <p>Que este Natal traga paz, união e novas oportunidades para você e sua família. Agradecemos por fazer parte da nossa história e desejamos um novo ano cheio de conquistas, vendas e sonhos realizados.</p>
-        <div class="message-signature">Com carinho, equipe Kayla</div>
+  <section class="lead" id="quero-conhecer">
+    <div class="container lead-grid">
+      <div>
+        <span class="eyebrow">Vagas de lançamento</span>
+        <h2>Quer uma das 20 vagas acompanhadas?</h2>
+        <p>Deixe seu e-mail que eu chamo você para configurar o Kayla junto: cadastro dos produtos, primeiro pedido e o PDF com a sua marca. Ou fale comigo agora no WhatsApp.</p>
+        <p style="margin-top:20px"><a class="btn btn-wa" href="https://wa.me/5541996427444?text=Ol%C3%A1!%20Quero%20uma%20vaga%20de%20lan%C3%A7amento%20do%20Kayla" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a></p>
       </div>
-    </section>
+      <form class="lead-form" id="lead-form">
+        <h3>Quero ser avisado</h3>
+        <p>Um e-mail, sem spam. Prometido.</p>
+        <label class="field"><span>Seu melhor e-mail</span><input name="email" id="lead-email" type="email" placeholder="voce@exemplo.com" required></label>
+        <label class="consent"><input type="checkbox" id="lead-consent" required><span>Autorizo o Kayla a guardar meu e-mail para contato sobre o produto, conforme a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>. Posso pedir a remoção quando quiser.</span></label>
+        <button class="btn btn-primary" type="submit" id="lead-btn">Quero minha vaga <span>→</span></button>
+        <div class="lead-or">ou</div>
+        <a class="btn btn-outline" href="app/index.html">Testar agora, sem esperar</a>
+        <div class="form-status" id="form-status" role="status"></div>
+      </form>
+    </div>
+  </section>
 
-    <section class="features" id="funcionalidades">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">Tudo em um só lugar</span><h2>Menos planilhas. Mais tempo para vender.</h2><p>Recursos pensados para deixar sua rotina mais organizada, rápida e profissional.</p></div>
-        <div class="feature-grid">
-          <article class="feature"><div class="feature-icon">⌁</div><h3>Venda com scanner</h3><p>Busque produtos por código de barras ou QR Code e monte pedidos em poucos toques.</p></article>
-          <article class="feature"><div class="feature-icon">♧</div><h3>Clientes 360°</h3><p>Tenha cadastro, histórico de compras e devoluções sempre à mão.</p></article>
-          <article class="feature"><div class="feature-icon">▣</div><h3>Estoque organizado</h3><p>Controle código, nome, preço e disponibilidade dos produtos com clareza.</p></article>
-          <article class="feature"><div class="feature-icon">◷</div><h3>Pedidos e devoluções</h3><p>Acompanhe cada etapa e mantenha o histórico da sua operação atualizado.</p></article>
-          <article class="feature"><div class="feature-icon">▥</div><h3>Relatórios úteis</h3><p>Veja faturamento, entregas e desempenho para decidir com mais segurança.</p></article>
-          <article class="feature"><div class="feature-icon">▤</div><h3>PDF profissional</h3><p>Gere documentos personalizados com a identidade da sua empresa.</p></article>
-          <article class="feature"><div class="feature-icon">⇄</div><h3>Sincronização</h3><p>Comece no celular e continue no computador com seus dados conectados.</p></article>
-          <article class="feature"><div class="feature-icon">⌑</div><h3>Planos Grátis e PRO</h3><p>Escolha o ritmo que faz sentido para o seu negócio e evolua quando quiser.</p></article>
-        </div>
-      </div>
-    </section>
+</main>
 
-    <section class="screens" id="telas">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">Veja o produto em ação</span><h2>Uma interface que fala a língua da sua rotina.</h2><p>Quando você enviar as telas reais, basta colocá-las nos caminhos indicados abaixo. Os espaços já estão preparados para elas.</p></div>
-        <div class="screen-grid">
-          <!-- IMAGEM 01: salve a tela de vendas como assets/screenshots/feature-01.png -->
-          <figure class="screen-card"><div class="screen-frame is-placeholder"><img src="assets/screenshots/feature-01.png" alt="Tela de vendas com scanner" onerror="this.style.display='none'"></div><figcaption><b>Venda com agilidade</b><span>Scanner, carrinho e finalização do pedido.</span></figcaption></figure>
-          <!-- IMAGEM 02: salve a tela de clientes como assets/screenshots/feature-02.png -->
-          <figure class="screen-card"><div class="screen-frame is-placeholder"><img src="assets/screenshots/feature-02.png" alt="Tela de gestão de clientes" onerror="this.style.display='none'"></div><figcaption><b>Clientes sempre por perto</b><span>Cadastros, histórico e acompanhamento.</span></figcaption></figure>
-          <!-- IMAGEM 03: salve a tela de relatórios como assets/screenshots/feature-03.png -->
-          <figure class="screen-card"><div class="screen-frame is-placeholder"><img src="assets/screenshots/feature-03.png" alt="Tela de relatórios Kayla" onerror="this.style.display='none'"></div><figcaption><b>Decisões com dados</b><span>Faturamento, entregas e visão da operação.</span></figcaption></figure>
-        </div>
-        <p class="screen-note">Você pode trocar os três arquivos acima por JPG ou WebP; nesse caso, atualize também a extensão no `index.html`.</p>
-      </div>
-    </section>
+<footer>
+  <div class="container footer-row">
+    <a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a>
+    <p>© 2026 Kayla · Venda consignada mais simples.</p>
+    <div class="footer-links">
+      <a href="app/index.html">Acessar app</a>
+      <a href="privacidade.html">Política de Privacidade</a>
+      <a href="mailto:suporte@kayla.app.br">suporte@kayla.app.br</a>
+      <a href="https://wa.me/5541996427444" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+</footer>
 
-    <section class="offline">
-      <div class="container offline-grid">
-        <div><span class="eyebrow">Feito para a vida real</span><h2>Sem internet? Seu trabalho continua.</h2><p class="offline-copy">Depois do primeiro acesso, o Kayla permite seguir com a operação mesmo quando a conexão falha. Quando a internet volta, seus dados sincronizam novamente.</p></div>
-        <div class="steps">
-          <div class="step"><span class="step-number">1</span><div><h3>Acesse uma vez</h3><p>Faça o primeiro login conectado e carregue seus dados com segurança.</p></div></div>
-          <div class="step"><span class="step-number">2</span><div><h3>Trabalhe sem parar</h3><p>Cadastre clientes, produtos e vendas mesmo em áreas sem sinal.</p></div></div>
-          <div class="step"><span class="step-number">3</span><div><h3>Sincronize ao reconectar</h3><p>O Kayla retoma a conexão e mantém sua operação atualizada.</p></div></div>
-        </div>
-      </div>
-    </section>
+<script>
+(function(){
+  var SUPABASE_URL = 'https://xwwklngrkvdwgiinycvt.supabase.co';
+  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3d2tsbmdya3Zkd2dpaW55Y3Z0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NDYwODUsImV4cCI6MjA5NjAyMjA4NX0.XhnNESlgV4Q_kkXRYh4QY2e9RBG-u-qgP9sDHyKfEG4';
+  var WA = 'https://wa.me/5541996427444?text=Ol%C3%A1!%20Quero%20uma%20vaga%20de%20lan%C3%A7amento%20do%20Kayla';
 
-    <section class="lead" id="quero-conhecer">
-      <div class="container lead-grid">
-        <div><span class="eyebrow" style="color:#e5c27d">Próximo passo</span><h2>Quer acompanhar as novidades do Kayla?</h2><p>Deixe seu contato e receba informações sobre o produto, novidades e disponibilidade para Android, iOS e web.</p></div>
-        <!-- Para captura real, substitua o comportamento do formulário no script por um endpoint de seu CRM/form provider. -->
-        <form class="lead-form" id="lead-form">
-          <h3>Quero conhecer o Kayla</h3><p>É rápido. Prometemos não encher sua caixa de entrada.</p>
-          <label class="field"><span>Seu nome</span><input name="name" type="text" placeholder="Como podemos chamar você?" required></label>
-          <label class="field"><span>Seu melhor e-mail</span><input name="email" type="email" placeholder="voce@empresa.com" required></label>
-          <button class="btn btn-primary" type="submit">Enviar meu interesse <span>→</span></button>
-          <div class="form-status" id="form-status" role="status">Obrigado! Seu interesse foi registrado neste navegador. Para capturar leads de verdade, conecte este formulário a seu CRM.</div>
-        </form>
-      </div>
-    </section>
-  </main>
+  var form = document.getElementById('lead-form');
+  var status = document.getElementById('form-status');
+  var btn = document.getElementById('lead-btn');
 
-  <footer><div class="container footer-row"><a class="brand" href="#top"><img src="app/assets/icons/icon-192-dark.png" alt="Logo Kayla">Kayla</a><p>© 2026 Kayla · Venda consignada mais simples.</p><div class="footer-links"><a href="app/index.html">Acessar app</a><a href="mailto:contato@kayla.app.br">Fale conosco</a></div></div></footer>
+  function show(kind, html){
+    status.className = 'form-status show ' + kind;
+    status.innerHTML = html;
+  }
 
-  <script>
-    // Captura local provisória. Para leads reais, troque por seu endpoint/CRM neste ponto.
-    document.getElementById('lead-form').addEventListener('submit', function (event) {
-      event.preventDefault();
-      const data = Object.fromEntries(new FormData(this));
-      const leads = JSON.parse(localStorage.getItem('kayla_leads') || '[]');
-      leads.push({ ...data, createdAt: new Date().toISOString() });
-      localStorage.setItem('kayla_leads', JSON.stringify(leads));
-      document.getElementById('form-status').classList.add('show');
-      this.querySelector('button').textContent = 'Interesse registrado ✓';
-      this.reset();
-    });
+  form.addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var email = (document.getElementById('lead-email').value || '').trim().toLowerCase();
+    if (!email) return;
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    try {
+      var r = await fetch(SUPABASE_URL + '/rest/v1/emails_newsletter', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON,
+          'Authorization': 'Bearer ' + SUPABASE_ANON,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ email: email })
+      });
+      if (r.ok || r.status === 409) {
+        show('ok', '✅ Recebido! Já pode <a href="app/index.html">criar sua conta e testar</a> — ou me chamar no <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a> que eu configuro com você.');
+        btn.textContent = 'Vaga registrada ✓';
+        form.querySelector('#lead-email').value = '';
+      } else {
+        throw new Error('http ' + r.status);
+      }
+    } catch (e) {
+      show('err', '⚠️ Não consegui registrar agora. Sem problema: <a href="' + WA + '" target="_blank" rel="noopener">fale comigo no WhatsApp</a> ou <a href="app/index.html">crie sua conta direto</a>.');
+      btn.disabled = false; btn.textContent = 'Tentar de novo';
+    }
+  });
 
-    // Registro de visita já usado pelo projeto; mantido apenas na landing page.
-    window.addEventListener('load', async () => {
-      try {
-        await fetch('https://xwwklngrkvdwgiinycvt.supabase.co/functions/v1/registrar-visita', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: 'site' })
-        });
-      } catch (error) { console.debug('Registro de visita indisponível:', error); }
-    });
-  </script>
+  window.addEventListener('load', async function(){
+    try {
+      await fetch(SUPABASE_URL + '/functions/v1/registrar-visita', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: 'site' })
+      });
+    } catch (e) { /* silencioso */ }
+  });
+})();
+</script>
 </body>
 </html>
