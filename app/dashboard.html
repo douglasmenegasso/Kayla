@@ -291,7 +291,7 @@ async function carregarTudo(){
   if(r.status===401){ sessionStorage.removeItem('admin_token'); location.reload(); throw new Error('sessão expirada'); }
   if(!r.ok)throw new Error('admin-data HTTP '+r.status);
   const d=await r.json();
-  STATS=d.stats||{};
+  STATS=d.stats||{}; window.__leitura=d.leitura||null;
   USUARIOS=((d.usuarios)||[]).map(u=>({email:u.email||'—',cadastro:iso(u.created_at||u.data_cadastro),status:u.status?normStatus(u.status):'ativo'})).filter(u=>u.cadastro).sort((a,b)=>a.cadastro.localeCompare(b.cadastro));
   PAGAMENTOS=((d.pagamentos)||[]).map(p=>({data:iso(p.created_at||p.data),email:p.email||p.usuario||'—',valor:Number(p.valor||0),metodo:normMetodo(p.metodo_pagamento||p.metodo),status:normPagStatus(p.status)})).filter(p=>p.data);
   if(d.visitas){ const map={}; (d.visitas||[]).forEach(row=>{const dd=iso(row.data); if(!dd)return; map[dd]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0)};}); VISITAS_DIARIAS=map; visitasRpc='ok'; sessionStorage.setItem('kayla_visitas_rpc','ok'); }
