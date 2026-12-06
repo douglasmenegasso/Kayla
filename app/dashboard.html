@@ -285,20 +285,17 @@ $('btnSair').addEventListener('click',()=>{
 });
 
 /* ===== CARGA DE DADOS ===== */
-async function carregarStats(){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/dashboard_stats',{headers:HDRS});
-  if(!r.ok)throw new Error('dashboard_stats HTTP '+r.status);
-  STATS=(await r.json())[0]||{};
-}
-async function carregarUsuarios(){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_dashboard_users',{method:'POST',headers:RPC_HDRS,body:'{}'});
-  if(!r.ok)throw new Error('get_dashboard_users HTTP '+r.status);
-  USUARIOS=((await r.json())||[]).map(u=>({email:u.email||'—',cadastro:iso(u.created_at||u.data_cadastro),status:u.status?normStatus(u.status):'ativo'})).filter(u=>u.cadastro).sort((a,b)=>a.cadastro.localeCompare(b.cadastro));
-}
-async function carregarPagamentos(){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_dashboard_pagamentos',{method:'POST',headers:RPC_HDRS,body:'{}'});
-  if(!r.ok)throw new Error('get_dashboard_pagamentos HTTP '+r.status);
-  PAGAMENTOS=((await r.json())||[]).map(p=>({data:iso(p.created_at||p.data),email:p.email||p.usuario||'—',valor:Number(p.valor||0),metodo:normMetodo(p.metodo_pagamento||p.metodo),status:normPagStatus(p.status)})).filter(p=>p.data);
+async function carregarTudo(){
+  const token=sessionStorage.getItem('admin_token');
+  const r=await fetch(SUPABASE_URL+'/functions/v1/admin-data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+  if(r.status===401){ sessionStorage.removeItem('admin_token'); location.reload(); throw new Error('sessão expirada'); }
+  if(!r.ok)throw new Error('admin-data HTTP '+r.status);
+  const d=await r.json();
+  STATS=d.stats||{};
+  USUARIOS=((d.usuarios)||[]).map(u=>({email:u.email||'—',cadastro:iso(u.created_at||u.data_cadastro),status:u.status?normStatus(u.status):'ativo'})).filter(u=>u.cadastro).sort((a,b)=>a.cadastro.localeCompare(b.cadastro));
+  PAGAMENTOS=((d.pagamentos)||[]).map(p=>({data:iso(p.created_at||p.data),email:p.email||p.usuario||'—',valor:Number(p.valor||0),metodo:normMetodo(p.metodo_pagamento||p.metodo),status:normPagStatus(p.status)})).filter(p=>p.data);
+  if(d.visitas){ const map={}; (d.visitas||[]).forEach(row=>{const dd=iso(row.data); if(!dd)return; map[dd]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0)};}); VISITAS_DIARIAS=map; visitasRpc='ok'; sessionStorage.setItem('kayla_visitas_rpc','ok'); }
+  else { VISITAS_DIARIAS=null; visitasRpc='none'; sessionStorage.setItem('kayla_visitas_rpc','none'); }
 }
 async function carregarVisitasDiarias(force){
   if(!force&&visitasRpc==='none')return;
@@ -577,7 +574,7 @@ const btn=$('btnAtualizar');
 async function atualizar(silent,forceVisitas){
   btn.disabled=true;btn.textContent='🔄 Carregando...';
   try{
-    await Promise.all([carregarStats(),carregarUsuarios(),carregarPagamentos(),carregarVisitasDiarias(!!forceVisitas)]);
+    await carregarTudo();
     construirHistorico();
     let msg='✅ <b>Conectado ao Supabase</b> — dados reais via <code>dashboard_stats</code>, <code>get_dashboard_users</code>, <code>get_dashboard_pagamentos</code>'+(VISITAS_DIARIAS?' e <code>get_visitas_diarias</code>.':' .');
     if(!VISITAS_DIARIAS)msg+=' <span class="mut">· Visitas diárias ainda não ativadas: rode o SQL da função <code>get_visitas_diarias</code> no Supabase e clique em 🔄.</span>';
