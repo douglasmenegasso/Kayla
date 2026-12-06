@@ -602,5 +602,43 @@ function entrarDashboard(){
   if(token&&exp&&new Date(exp)>new Date()) entrarDashboard();
 })();
 </script>
+  <script>
+(function(){
+  var main=document.querySelector('main'); if(!main)return;
+  main.insertAdjacentHTML('beforeend',
+    '<h2 class="section-title">📖 Leitura da Landing</h2>'+
+    '<section class="panel"><div class="tiles" id="leituraTiles"></div>'+
+    '<div class="chart-box" style="height:240px"><canvas id="chartLeitura"></canvas></div>'+
+    '<div class="scroll-box"><table id="tabelaLeitura"></table></div>'+
+    '<p class="f-count" id="leituraCount"></p></section>');
+  var chartL=null;
+  function renderLeitura(){
+    var L=window.__leitura, tiles=document.getElementById('leituraTiles'),
+        tab=document.getElementById('tabelaLeitura'), cnt=document.getElementById('leituraCount');
+    if(!L){ tiles.innerHTML='<div class="tile" style="--c:var(--amber)"><span>Aguardando</span><b>—</b></div>';
+      tab.innerHTML='<tbody><tr class="no-click"><td class="mut" style="text-align:center">Sem leituras registradas ainda</td></tr></tbody>';
+      cnt.textContent=''; if(chartL){chartL.destroy();chartL=null;} return; }
+    var t=L.totals||{};
+    tiles.innerHTML=[['--green','✅ Viram tudo',t.fim||0],['--red','🚪 Saíram antes',t.saida||0],
+      ['--purple','🎯 Conclusão',(t.taxa||0)+'%'],['--amber','📏 Depth médio',(t.depth||0)+'%']]
+      .map(function(x){return '<div class="tile" style="--c:var('+x[0]+')"><span>'+x[1]+'</span><b style="color:var('+x[0]+')">'+x[2]+'</b></div>';}).join('');
+    var dias=L.dias||[];
+    tab.innerHTML='<thead><tr><th>Data</th><th>✅ Fim</th><th>🚪 Saída</th><th>🎯 Conclusão</th><th>📏 Depth</th></tr></thead><tbody>'+
+      (dias.map(function(d){var tot=d.fim+d.saida;var tx=tot?Math.round(d.fim*100/tot):0;
+        return '<tr class="no-click"><td><b>'+fmtData(d.data)+'</b> <span class="mut">'+weekday(d.data)+'</span></td><td class="up">'+d.fim+'</td><td class="down">'+d.saida+'</td><td>'+tx+'%</td><td>'+d.depth+'%</td></tr>';}).join('')
+        ||'<tr class="no-click"><td colspan="5" class="mut" style="text-align:center">Nenhum dia</td></tr>')+'</tbody>';
+    cnt.textContent='Últimos '+dias.length+' dias · '+(t.fim||0)+' completas / '+(t.saida||0)+' parciais';
+    if(chartL)chartL.destroy();
+    var labels=dias.map(function(d){return fmtData(d.data);}).reverse();
+    chartL=new Chart(document.getElementById('chartLeitura'),{data:{labels:labels,datasets:[
+      {type:'bar',label:'Viram tudo',data:dias.map(function(d){return d.fim;}).reverse(),backgroundColor:'#4ade80',borderRadius:4},
+      {type:'bar',label:'Saíram antes',data:dias.map(function(d){return d.saida;}).reverse(),backgroundColor:'#f87171',borderRadius:4},
+      {type:'line',label:'Conclusão %',data:dias.map(function(d){var tt=d.fim+d.saida;return tt?Math.round(d.fim*100/tt):0;}).reverse(),borderColor:'#fbbf24',backgroundColor:'#fbbf24',yAxisID:'y1',tension:.35,pointRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}},y1:{beginAtZero:true,max:100,position:'right',grid:{drawOnChartArea:false},ticks:{callback:function(v){return v+'%';}}}},plugins:{legend:{labels:{usePointStyle:true,boxWidth:7,boxHeight:7}}}}});
+  }
+  var _rt=renderTudo; renderTudo=function(){_rt();renderLeitura();};
+  renderLeitura();
+})();
+</script>
 </body>
 </html>
