@@ -452,6 +452,10 @@ user=sessao&&sessao.data&&sessao.data.session&&sessao.data.session.user||null;
 registrarVisita('app',{
 visitor_id:obterIdVisitante(),
 user_id:user?user.id:null,
+user_name:user?((user.user_metadata&&(
+user.user_metadata.full_name||user.user_metadata.name||user.user_metadata.nome
+))||''):'',
+user_email:user?(user.email||''):'',
 client_type:user?'existing':'new'
 });
 }

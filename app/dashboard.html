@@ -204,7 +204,7 @@ const EDGE_FUNCTION_URL=SUPABASE_URL+'/functions/v1/validar-admin';
 const HDRS={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
 const RPC_HDRS={...HDRS,'Content-Type':'application/json','Prefer':'return=representation'};
 
-let STATS={}, USUARIOS=[], PAGAMENTOS=[], VISITAS_DIARIAS=null, HISTORICO=[];
+let STATS={}, USUARIOS=[], PAGAMENTOS=[], ACESSOS=[], VISITAS_DIARIAS=null, HISTORICO=[];
 let visitasRpc=sessionStorage.getItem('kayla_visitas_rpc');
 
 const METRICAS=[
@@ -227,6 +227,17 @@ const fmtData=d=>{const[,m,dd]=d.split('-');return `${dd}/${m}`;};
 const fmtDataLonga=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
 const weekday=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'});
 const nomeMetodo=m=>m==='pix'?'PIX':'Cartão';
+const escHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normalizarAcesso(a){
+  const tipo=String(a.client_type||a.tipo_cliente||a.tipo||'').toLowerCase();
+  return {
+    data:iso(a.created_at||a.accessed_at||a.data||a.timestamp||a.hora),
+    nome:a.user_name||a.nome||a.name||a.usuario_nome||a.user_metadata?.full_name||a.user_metadata?.name||'Nome não informado',
+    email:a.user_email||a.email||a.usuario_email||'Email não informado',
+    userId:a.user_id||a.userId||a.usuario_id||'',
+    tipo:tipo.includes('exist')||a.user_id?'existente':'novo'
+  };
+}
 function normStatus(s){s=String(s||'').toLowerCase();
   if(s.includes('cancel')||s.includes('inativ'))return 'cancelado';
   if(s.includes('ativ'))return 'ativo';
@@ -296,6 +307,7 @@ async function carregarTudo(){
   STATS=d.stats||{}; window.__leitura=d.leitura||null;
   USUARIOS=((d.usuarios)||[]).map(u=>({email:u.email||'—',cadastro:iso(u.created_at||u.data_cadastro),status:u.status?normStatus(u.status):'ativo'})).filter(u=>u.cadastro).sort((a,b)=>a.cadastro.localeCompare(b.cadastro));
   PAGAMENTOS=((d.pagamentos)||[]).map(p=>({data:iso(p.created_at||p.data),email:p.email||p.usuario||'—',valor:Number(p.valor||0),metodo:normMetodo(p.metodo_pagamento||p.metodo),status:normPagStatus(p.status)})).filter(p=>p.data);
+  ACESSOS=((d.acessos||d.acessos_app||d.accesses||[]).map(normalizarAcesso)).filter(a=>a.data).sort((a,b)=>b.data.localeCompare(a.data));
   if(d.visitas){ const map={}; (d.visitas||[]).forEach(row=>{const dd=iso(row.data); if(!dd)return; map[dd]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0),novosClientes:row.novos_clientes??row.acessos_novos??row.visitas_app_novos,clientesExistentes:row.clientes_existentes??row.acessos_existentes??row.visitas_app_existentes};}); VISITAS_DIARIAS=map; visitasRpc='ok'; sessionStorage.setItem('kayla_visitas_rpc','ok'); }
   else { VISITAS_DIARIAS=null; visitasRpc='none'; sessionStorage.setItem('kayla_visitas_rpc','none'); }
 }
@@ -473,6 +485,35 @@ function wireHistorico(m){
   apply();
 }
 
+function secaoAcessos(tipo){
+  const titulo=tipo==='existente'?'Clientes existentes que acessaram':'Novos clientes que acessaram';
+  return `<div class="extra"><h4>👤 ${titulo}</h4>
+    <div class="filters">
+      <input class="f-input" type="text" id="faBusca" placeholder="🔎 Buscar nome ou email..."/>
+      <label class="f-label">De <input class="f-input" type="date" id="faDe"/></label>
+      <label class="f-label">Até <input class="f-input" type="date" id="faAte"/></label>
+      <select class="f-input" id="faOrdem"><option value="desc">Mais recentes primeiro</option><option value="asc">Mais antigos primeiro</option></select>
+    </div>
+    <div class="scroll-box"><table>
+      <thead><tr><th>Data</th><th>Nome</th><th>Email</th></tr></thead>
+      <tbody id="faBody"></tbody>
+    </table></div>
+    <p class="f-count" id="faCount"></p>
+  </div>`;
+}
+function wireAcessos(tipo){
+  const apply=()=>{
+    const q=($('faBusca').value||'').toLowerCase().trim();
+    const de=$('faDe').value, ate=$('faAte').value, ord=$('faOrdem').value;
+    let rows=ACESSOS.filter(a=>a.tipo===tipo&&(!q||String(a.nome).toLowerCase().includes(q)||String(a.email).toLowerCase().includes(q))&&(!de||a.data>=de)&&(!ate||a.data<=ate));
+    rows.sort((a,b)=>ord==='desc'?b.data.localeCompare(a.data):a.data.localeCompare(b.data));
+    $('faBody').innerHTML=rows.map(a=>`<tr class="no-click"><td><b>${fmtData(a.data)}</b> <span class="mut">${a.data===hojeIso()?'Hoje':weekday(a.data)}</span></td><td>${escHTML(a.nome)}</td><td>${escHTML(a.email)}</td></tr>`).join('')||linhaVazia(3);
+    $('faCount').textContent=ACESSOS.length?`Exibindo ${rows.length} acessos desta categoria · Total detalhado: ${ACESSOS.filter(a=>a.tipo===tipo).length}`:'Ainda não há registros detalhados de acesso retornados pelo backend.';
+  };
+  ['faBusca','faDe','faAte','faOrdem'].forEach(i=>$(i).addEventListener('input',apply));
+  apply();
+}
+
 function secaoPagamentos(){
   return `<div class="extra"><h4>💵 Últimos Pagamentos</h4>
     <div class="filters">
@@ -564,9 +605,11 @@ function openMetricModal(id){
     ${nota}
     <div class="modal-chart"><canvas id="modalChartCanvas"></canvas></div>
     ${secaoHistorico(m)}
+    ${m.acesso?secaoAcessos(m.id==='novosClientes'?'novo':'existente'):''}
     ${id==='usuarios'?secaoUsuarios():''}
     ${id==='receita'?secaoPagamentos():''}`);
   wireHistorico(m);
+  if(m.acesso)wireAcessos(m.id==='novosClientes'?'novo':'existente');
   if(id==='usuarios')wireUsuarios();
   if(id==='receita')wirePagamentos();
   modalChart=new Chart($('modalChartCanvas'),{type:'bar',
@@ -577,9 +620,11 @@ function openDiaModal(isoD){
   const d=HISTORICO.find(x=>x.data===isoD); if(!d)return;
   const regs=USUARIOS.filter(u=>u.cadastro===isoD);
   const pags=PAGAMENTOS.filter(p=>p.data===isoD);
+  const acessosDia=ACESSOS.filter(a=>a.data===isoD);
   const temV=!!VISITAS_DIARIAS;
   abrirModal(`📅 ${fmtDataLonga(isoD)}`,`
     <div class="tiles">${METRICAS.filter(m=>temV||!m.visita).map(m=>`<div class="tile" style="--c:${m.cor}"><span>${m.icone} ${m.titulo}</span><b style="color:${m.cor}">${m.money?fmtBRL(d[m.id]):d[m.id]}</b></div>`).join('')}</div>
+    ${acessosDia.length?`<div class="extra"><h4>👤 Acessos identificados (${acessosDia.length})</h4><div class="scroll-box"><table><thead><tr><th>Categoria</th><th>Nome</th><th>Email</th></tr></thead><tbody>${acessosDia.map(a=>`<tr class="no-click"><td>${a.tipo==='novo'?'✨ Novo':'🔁 Existente'}</td><td>${escHTML(a.nome)}</td><td>${escHTML(a.email)}</td></tr>`).join('')}</tbody></table></div></div>`:`<p class="pag-info">ℹ️ Os registros detalhados de nome e email ainda não foram retornados pelo backend para este dia.</p>`}
     ${d.receita>0?`<p class="pag-info" style="color:var(--green);border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.08)">💳 Pagamentos aprovados no dia — PIX: ${d.pix} · Cartão: ${d.cartao}</p>`:`<p class="pag-info">Nenhum pagamento aprovado neste dia.</p>`}
     ${regs.length?`<div class="extra"><h4>👥 Cadastros grátis do dia</h4><div class="scroll-box"><table><thead><tr><th>Email</th><th>Data de Cadastro</th><th>Status</th></tr></thead><tbody>${regs.map(linhaUsuario).join('')}</tbody></table></div></div>`:''}
     ${pags.length?`<div class="extra"><h4>💵 Pagamentos do dia</h4><div class="scroll-box"><table><thead><tr><th>Usuário</th><th>Valor</th><th>Método</th><th>Status</th></tr></thead><tbody>${pags.map(p=>`<tr class="no-click"><td>${p.email}</td><td class="td-money">${fmtBRL(p.valor)}</td><td><span class="metodo ${p.metodo}">${nomeMetodo(p.metodo)}</span></td><td>${badgePag(p)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`);
@@ -598,6 +643,8 @@ async function atualizar(silent,forceVisitas){
     construirHistorico();
     let msg='✅ <b>Conectado ao Supabase</b> — dados reais via <code>dashboard_stats</code>, <code>get_dashboard_users</code>, <code>get_dashboard_pagamentos</code>'+(VISITAS_DIARIAS?' e <code>get_visitas_diarias</code>.':' .');
     if(!VISITAS_DIARIAS)msg+=' <span class="mut">· Visitas diárias ainda não ativadas: rode o SQL da função <code>get_visitas_diarias</code> no Supabase e clique em 🔄.</span>';
+    if(ACESSOS.length)msg+=` <span class="mut">· ${ACESSOS.length} acessos detalhados com nome e email carregados.</span>`;
+    else msg+=' <span class="mut">· O backend ainda não retornou os registros detalhados de acesso; as novas informações serão exibidas assim que essa resposta estiver disponível.</span>';
     setBanner('ok',msg);
     renderTudo();
     if(!silent)showToast('✅ Dados atualizados às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
