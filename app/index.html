@@ -420,22 +420,45 @@ console.log('[PWA] App já está instalado');
 </script>
 <script>
 // ============ REGISTRAR VISITA ============
-async function registrarVisita(page){
+async function registrarVisita(page,extra){
 try{
 await fetch('https://xwwklngrkvdwgiinycvt.supabase.co/functions/v1/registrar-visita',{
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ page: page })
+body: JSON.stringify(Object.assign({ page: page },extra||{}))
 });
 console.log('Visita registrada:', page);
 }catch(error){
 console.error('Erro ao registrar visita:', error);
 }
 }
+function obterIdVisitante(){
+try{
+var id=localStorage.getItem('kayla_visitor_id');
+if(!id){id=(window.crypto&&window.crypto.randomUUID)?window.crypto.randomUUID():'kayla-'+Date.now()+'-'+Math.random().toString(36).slice(2);localStorage.setItem('kayla_visitor_id',id);}
+return id;
+}catch(e){return null;}
+}
+async function registrarAcessoApp(){
+// Aguarda a inicialização do Supabase para identificar quem já possui conta.
+for(var i=0;i<20&&!window.supabaseClient;i++)await new Promise(function(resolve){setTimeout(resolve,100);});
+var user=null;
+try{
+if(window.supabaseClient&&window.supabaseClient.auth){
+var sessao=await window.supabaseClient.auth.getSession();
+user=sessao&&sessao.data&&sessao.data.session&&sessao.data.session.user||null;
+}
+}catch(e){console.warn('Não foi possível identificar o cliente:',e);}
+registrarVisita('app',{
+visitor_id:obterIdVisitante(),
+user_id:user?user.id:null,
+client_type:user?'existing':'new'
+});
+}
 window.addEventListener('load', function(){
 var path = window.location.pathname;
 if(path.includes('/app/')){
-registrarVisita('app');
+registrarAcessoApp();
 }else if(path.includes('/download/')){
 registrarVisita('download');
 }else{

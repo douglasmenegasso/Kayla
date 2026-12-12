@@ -210,6 +210,8 @@ let visitasRpc=sessionStorage.getItem('kayla_visitas_rpc');
 const METRICAS=[
   {id:'visitasSite',icone:'🌐',titulo:'Visitas Site',cor:'#60a5fa',visita:true},
   {id:'visitasApp', icone:'📱',titulo:'Visitas App', cor:'#a78bfa',visita:true},
+  {id:'clientesExistentes',icone:'🔁',titulo:'Clientes Existentes',cor:'#f59e0b',visita:true,acesso:true},
+  {id:'novosClientes',icone:'✨',titulo:'Novos Clientes',cor:'#34d399',visita:true,acesso:true},
   {id:'downloads',  icone:'⬇️',titulo:'Downloads',   cor:'#38bdf8',visita:true},
   {id:'usuarios',   icone:'👥',titulo:'Usuários',    cor:'#f472b6'},
   {id:'assinaturas',icone:'💎',titulo:'Assinaturas', cor:'#22d3ee'},
@@ -294,7 +296,7 @@ async function carregarTudo(){
   STATS=d.stats||{}; window.__leitura=d.leitura||null;
   USUARIOS=((d.usuarios)||[]).map(u=>({email:u.email||'—',cadastro:iso(u.created_at||u.data_cadastro),status:u.status?normStatus(u.status):'ativo'})).filter(u=>u.cadastro).sort((a,b)=>a.cadastro.localeCompare(b.cadastro));
   PAGAMENTOS=((d.pagamentos)||[]).map(p=>({data:iso(p.created_at||p.data),email:p.email||p.usuario||'—',valor:Number(p.valor||0),metodo:normMetodo(p.metodo_pagamento||p.metodo),status:normPagStatus(p.status)})).filter(p=>p.data);
-  if(d.visitas){ const map={}; (d.visitas||[]).forEach(row=>{const dd=iso(row.data); if(!dd)return; map[dd]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0)};}); VISITAS_DIARIAS=map; visitasRpc='ok'; sessionStorage.setItem('kayla_visitas_rpc','ok'); }
+  if(d.visitas){ const map={}; (d.visitas||[]).forEach(row=>{const dd=iso(row.data); if(!dd)return; map[dd]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0),novosClientes:row.novos_clientes??row.acessos_novos??row.visitas_app_novos,clientesExistentes:row.clientes_existentes??row.acessos_existentes??row.visitas_app_existentes};}); VISITAS_DIARIAS=map; visitasRpc='ok'; sessionStorage.setItem('kayla_visitas_rpc','ok'); }
   else { VISITAS_DIARIAS=null; visitasRpc='none'; sessionStorage.setItem('kayla_visitas_rpc','none'); }
 }
 async function carregarVisitasDiarias(force){
@@ -305,7 +307,7 @@ async function carregarVisitasDiarias(force){
     const map={};
     ((await r.json())||[]).forEach(row=>{
       const d=iso(row.data); if(!d)return;
-      map[d]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0)};
+      map[d]={site:Number(row.visitas_site||0),app:Number(row.visitas_app||0),dl:Number(row.total_downloads||0),novosClientes:row.novos_clientes??row.acessos_novos??row.visitas_app_novos,clientesExistentes:row.clientes_existentes??row.acessos_existentes??row.visitas_app_existentes};
     });
     VISITAS_DIARIAS=map; visitasRpc='ok'; sessionStorage.setItem('kayla_visitas_rpc','ok');
   }catch(e){
@@ -320,9 +322,22 @@ function construirHistorico(){
   HISTORICO=[...datas].filter(Boolean).sort().slice(-30).map(d=>{
     const pags=PAGAMENTOS.filter(p=>p.data===d&&p.status==='aprovado');
     const v=VISITAS_DIARIAS?VISITAS_DIARIAS[d]:null;
+    const usuariosDoDia=USUARIOS.filter(u=>u.cadastro===d).length;
+    const novosInformados=v&&(
+      v.novosClientes??v.novos_clientes??v.acessos_novos??v.visitas_app_novos
+    );
+    const novosClientes=novosInformados!=null
+      ?Math.max(0,Number(novosInformados)||0)
+      :Math.min(v?Number(v.app||0):0,usuariosDoDia);
+    const existentesInformados=v&&(
+      v.clientesExistentes??v.clientes_existentes??v.acessos_existentes??v.visitas_app_existentes
+    );
+    const clientesExistentes=existentesInformados!=null
+      ?Math.max(0,Number(existentesInformados)||0)
+      :Math.max(0,(v?Number(v.app||0):0)-novosClientes);
     return {data:d,
       visitasSite:v?v.site:0, visitasApp:v?v.app:0, downloads:v?v.dl:0,
-      usuarios:USUARIOS.filter(u=>u.cadastro===d).length,
+      clientesExistentes, novosClientes, usuarios:usuariosDoDia,
       assinaturas:pags.length,
       receita:pags.reduce((s,p)=>s+(p.valor||0),0),
       pix:pags.filter(p=>p.metodo==='pix').length,
@@ -341,12 +356,14 @@ function valorTotal(m){
 }
 function renderCards(){
   const hoje=ultimo(), t=totais(), temV=!!VISITAS_DIARIAS;
-  $('cards').innerHTML=METRICAS.map(m=>{
+  $('cards').innerHTML=METRICAS.filter(m=>!m.acesso||temV).map(m=>{
     const ehTotal=m.visita&&!temV;
     const val=ehTotal?valorTotal(m):hoje[m.id];
     let totalTxt;
     if(m.id==='visitasSite')      totalTxt=`Total acumulado: <b>${STATS.total_visitas_site??t.visitasSite}</b>`;
     else if(m.id==='visitasApp')  totalTxt=`Total acumulado: <b>${STATS.total_visitas_app??t.visitasApp}</b>`;
+    else if(m.id==='clientesExistentes') totalTxt=`Total no período: <b>${t.clientesExistentes}</b>`;
+    else if(m.id==='novosClientes')      totalTxt=`Total no período: <b>${t.novosClientes}</b>`;
     else if(m.id==='downloads')   totalTxt=`Total acumulado: <b>${STATS.total_downloads??t.downloads}</b>`;
     else if(m.id==='receita')     totalTxt=`Total: <b>${fmtBRL(STATS.receita_total??t.receita)}</b> · PIX: ${STATS.pagamentos_pix??t.pix} | Cartão: ${STATS.pagamentos_cartao??t.cartao}`;
     else if(m.id==='assinaturas') totalTxt=`Planos ativos: <b>${STATS.total_assinaturas_ativas??t.assinaturas}</b>`;
@@ -374,19 +391,19 @@ function renderTabelaGeral(){
     return true;
   });
   if(ord==='desc')dias.reverse();
-  const ft=dias.reduce((s,d)=>{s.visitasSite+=d.visitasSite;s.visitasApp+=d.visitasApp;s.downloads+=d.downloads;s.usuarios+=d.usuarios;s.assinaturas+=d.assinaturas;s.receita+=d.receita;return s;},
-    {visitasSite:0,visitasApp:0,downloads:0,usuarios:0,assinaturas:0,receita:0});
-  const cols=temV?7:4;
+  const ft=dias.reduce((s,d)=>{s.visitasSite+=d.visitasSite;s.visitasApp+=d.visitasApp;s.clientesExistentes+=d.clientesExistentes;s.novosClientes+=d.novosClientes;s.downloads+=d.downloads;s.usuarios+=d.usuarios;s.assinaturas+=d.assinaturas;s.receita+=d.receita;return s;},
+    {visitasSite:0,visitasApp:0,clientesExistentes:0,novosClientes:0,downloads:0,usuarios:0,assinaturas:0,receita:0});
+  const cols=temV?9:4;
   $('tabelaGeral').innerHTML=`
-    <thead><tr><th>Data</th>${temV?'<th>🌐 Site</th><th>📱 App</th><th>⬇️ Downloads</th>':''}<th>👥 Usuários</th><th>💎 Assinaturas</th><th>💰 Receita</th></tr></thead>
+    <thead><tr><th>Data</th>${temV?'<th>🌐 Site</th><th>📱 App</th><th>🔁 Existentes</th><th>✨ Novos</th><th>⬇️ Downloads</th>':''}<th>👥 Usuários</th><th>💎 Assinaturas</th><th>💰 Receita</th></tr></thead>
     <tbody>${dias.map(d=>`
       <tr data-dia="${d.data}" class="${d.data===hj?'row-hoje':''}">
         <td><b>${fmtData(d.data)}</b> <span class="mut">${weekday(d.data)}</span>${d.data===hj?' <span class="badge">HOJE</span>':''}</td>
-        ${temV?`<td>${d.visitasSite}</td><td>${d.visitasApp}</td><td>${d.downloads}</td>`:''}
+        ${temV?`<td>${d.visitasSite}</td><td>${d.visitasApp}</td><td>${d.clientesExistentes}</td><td>${d.novosClientes}</td><td>${d.downloads}</td>`:''}
         <td>${d.usuarios}</td><td>${d.assinaturas}</td>
         <td class="td-money">${d.receita>0?fmtBRL(d.receita):'<span class="mut">—</span>'}</td>
       </tr>`).join('')||`<tr class="no-click"><td colspan="${cols}" style="text-align:center" class="mut">Nenhum dia encontrado com esses filtros</td></tr>`}</tbody>
-    <tfoot><tr><td>TOTAL${dias.length!==HISTORICO.length?' (FILTRO)':''}</td>${temV?`<td>${ft.visitasSite}</td><td>${ft.visitasApp}</td><td>${ft.downloads}</td>`:''}<td>${ft.usuarios}</td><td>${ft.assinaturas}</td><td class="td-money">${fmtBRL(ft.receita)}</td></tr></tfoot>`;
+    <tfoot><tr><td>TOTAL${dias.length!==HISTORICO.length?' (FILTRO)':''}</td>${temV?`<td>${ft.visitasSite}</td><td>${ft.visitasApp}</td><td>${ft.clientesExistentes}</td><td>${ft.novosClientes}</td><td>${ft.downloads}</td>`:''}<td>${ft.usuarios}</td><td>${ft.assinaturas}</td><td class="td-money">${fmtBRL(ft.receita)}</td></tr></tfoot>`;
   $('fgCount').textContent=`Exibindo ${dias.length} de ${HISTORICO.length} dias · Receita do período: ${fmtBRL(ft.receita)}`;
 }
 Chart.defaults.color='#9aa0b5';
@@ -399,6 +416,8 @@ function renderChartGeral(){
   if(VISITAS_DIARIAS){
     ds.push({type:'bar',label:'Visitas Site',data:HISTORICO.map(d=>d.visitasSite),backgroundColor:'#60a5fa',borderRadius:4});
     ds.push({type:'bar',label:'Visitas App',data:HISTORICO.map(d=>d.visitasApp),backgroundColor:'#a78bfa',borderRadius:4});
+    ds.push({type:'bar',label:'Clientes Existentes',data:HISTORICO.map(d=>d.clientesExistentes),backgroundColor:'#f59e0b',borderRadius:4});
+    ds.push({type:'bar',label:'Novos Clientes',data:HISTORICO.map(d=>d.novosClientes),backgroundColor:'#34d399',borderRadius:4});
     ds.push({type:'bar',label:'Downloads',data:HISTORICO.map(d=>d.downloads),backgroundColor:'#38bdf8',borderRadius:4});
   }
   ds.push({type:'bar',label:'Usuários',data:HISTORICO.map(d=>d.usuarios),backgroundColor:'#f472b6',borderRadius:4});
@@ -534,6 +553,7 @@ function openMetricModal(id){
   const melhor=[...HISTORICO].sort((a,b)=>b[id]-a[id])[0];
   let nota='';
   if(m.visita&&!temV) nota=`<p class="pag-info">ℹ️ O histórico diário de visitas ainda não está ativado: rode no <b>SQL Editor</b> do Supabase o SQL da função <code>get_visitas_diarias</code> e clique em 🔄 Atualizar. Enquanto isso, este card mostra o total acumulado.</p>`;
+  if(m.acesso&&temV) nota=`<p class="pag-info">ℹ️ A classificação considera os dados de cliente enviados pelo acesso. Para registros históricos sem essa informação, novos clientes são estimados pelos cadastros do dia e o restante dos acessos é considerado cliente existente.</p>`;
   abrirModal(`${m.icone} ${m.titulo} — Histórico`, `
     <div class="chips">
       <div class="chip"><span>${ehTotal?'Total geral':'Hoje'}</span><b style="color:${m.cor}">${ehTotal?valorTotal(m):hoje[id]}</b></div>
