@@ -1,5 +1,5 @@
 // Service Worker para funcionamento Offline
-const CACHE_NAME = 'kayla-v5.5.0';
+const CACHE_NAME = 'kayla-v5.5.1';
 
 // Lista básica de assets essenciais
 const ASSETS_TO_CACHE = [
@@ -10,14 +10,22 @@ const ASSETS_TO_CACHE = [
   './js/utils.js',
   './js/auth.js',
   './js/main.js',
-  './assets/icons/icon-192-dark.png'
+  './assets/icons/icon_64x64.png',
+  './assets/icons/icon_96x96.png',
+  './assets/icons/icon_128x128.png',
+  './assets/icons/icon_192x192.png',
+  './assets/icons/icon_256x256.png',
+  './assets/icons/icon_512x512.png',
+  './assets/icons/favicon_16x16.png',
+  './assets/icons/favicon_32x32.png'
 ];
 
 // ============ ADICIONADO: Assets extras para PWA ============
 const PWA_ASSETS = [
-  './assets/icons/icon-512-dark.png',
-  './assets/icons/apple-touch-icon-dark.png',
-  './assets/icons/favicon.ico'
+  './assets/icons/icon_512x512.png',
+  './assets/icons/icon_192x192.png',
+  './assets/icons/favicon_16x16.png',
+  './assets/icons/favicon_32x32.png'
 ];
 // ==========================================================
 
