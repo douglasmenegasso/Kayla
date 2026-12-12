@@ -357,6 +357,10 @@ var deferredPrompt;
 var installBanner=document.getElementById('install-banner');
 var installButton=document.getElementById('btn-install');
 var dismissButton=document.getElementById('btn-dismiss-install');
+var installDismissedThisSession=false;
+// Compatibilidade: versões anteriores gravavam esta dispensa para sempre.
+// Remover a chave permite que o banner volte a aparecer depois que o PWA for removido.
+try{localStorage.removeItem('kayla_install_dismissed');}catch(e){}
 // Detectar OS
 function getOS(){
 var userAgent=navigator.userAgent||navigator.vendor||window.opera;
@@ -368,9 +372,11 @@ return'other';
 window.addEventListener('beforeinstallprompt',function(e){
 e.preventDefault();
 deferredPrompt=e;
-if(!localStorage.getItem('kayla_install_dismissed')){
+if(!installDismissedThisSession && !window.matchMedia('(display-mode: standalone)').matches){
 setTimeout(function(){
+if(!installDismissedThisSession && deferredPrompt){
 installBanner.style.display='block';
+}
 },3000);
 }
 });
@@ -399,7 +405,7 @@ document.getElementById('install-instructions-modal').style.display='flex';
 if(dismissButton){
 dismissButton.addEventListener('click',function(){
 installBanner.style.display='none';
-localStorage.setItem('kayla_install_dismissed','true');
+installDismissedThisSession=true;
 });
 }
 // App instalado - esconder banner
