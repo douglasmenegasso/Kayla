@@ -231,6 +231,15 @@ footer a{font-weight:700}
   .mobile-bar.hidden{transform:translateY(110%);transition:transform .25s}
   section{padding:48px 0}
 }
+
+.cookie-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:640px;margin:0 auto;background:#1d1430;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:.95rem;line-height:1.45}
+.cookie-banner p{margin:0 0 12px}
+.cookie-banner a{color:#c4b5fd;font-weight:700}
+.cookie-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cookie-actions button{border:0;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer;font-size:.95rem}
+.cookie-accept{background:#7c3aed;color:#fff}
+.cookie-refuse{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)!important}
+@media(max-width:640px){.cookie-banner{bottom:84px}}
 </style>
 </head>
 <body>
@@ -566,7 +575,7 @@ footer a{font-weight:700}
       <img src="app/assets/icons/icon_512x512.png" alt="" width="44" height="44">
       Kayla
     </a>
-    <div>Venda consignada e direta, sem caderno e sem conta de cabeça.<br><a href="https://kayla.app.br/">kayla.app.br</a></div>
+    <div>Venda consignada e direta, sem caderno e sem conta de cabeça.<br><a href="https://kayla.app.br/">kayla.app.br</a> · <a href="https://kayla.app.br/privacidade">Política de Privacidade</a></div>
   </div>
 </footer>
 
@@ -657,8 +666,8 @@ footer a{font-weight:700}
 </script>
 
 <script>
-// Medição de visita e leitura (mesma da landing atual, invisível)
-(function(){
+// Medição de visita e leitura — só com consentimento (LGPD)
+function kaylaMedicao(){
   if (!/(^|\.)kayla\.app\.br$/.test(location.hostname)) return;
   var SUPABASE_URL = 'https://xwwklngrkvdwgiinycvt.supabase.co';
   var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3d2tsbmdya3Zkd2dpaW55Y3Z0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NDYwODUsImV4cCI6MjA5NjAyMjA4NX0.XhnNESlgV4Q_kkXRYh4QY2e9RBG-u-qgP9sDHyKfEG4';
@@ -687,6 +696,28 @@ footer a{font-weight:700}
       });
     } catch (e) { /* silencioso */ }
   });
+}
+</script>
+
+<div class="cookie-banner" id="cookie-banner" hidden role="dialog" aria-label="Consentimento de cookies">
+  <p>Usamos apenas armazenamento essencial e, com a sua permissão, uma medição própria e anônima de visita e leitura para melhorar o Kayla. Sem cookies de publicidade nem rastreamento de terceiros. Saiba mais na <a href="https://kayla.app.br/privacidade">Política de Privacidade</a>.</p>
+  <div class="cookie-actions">
+    <button class="cookie-accept" id="cookie-accept" type="button">Aceitar</button>
+    <button class="cookie-refuse" id="cookie-refuse" type="button">Recusar</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='kayla_cookie_consent';
+  var choice=null;
+  try{ choice=localStorage.getItem(KEY); }catch(e){}
+  var banner=document.getElementById('cookie-banner');
+  if(choice==='accepted'){ if(window.kaylaMedicao) kaylaMedicao(); return; }
+  if(choice==='refused'){ return; }
+  banner.hidden=false;
+  function decide(v){ try{ localStorage.setItem(KEY,v); }catch(e){} banner.hidden=true; if(v==='accepted' && window.kaylaMedicao) kaylaMedicao(); }
+  document.getElementById('cookie-accept').addEventListener('click',function(){decide('accepted');});
+  document.getElementById('cookie-refuse').addEventListener('click',function(){decide('refused');});
 })();
 </script>
 </body>
